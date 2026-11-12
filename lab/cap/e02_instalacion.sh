@@ -1,0 +1,8 @@
+run 'hostname -f; cat /etc/debian_version'
+run 'uname -r'
+run 'cat /etc/os-release | head -n 4'
+run 'free -h'
+run 'df -h /'
+run 'lsblk -o NAME,SIZE,TYPE,MOUNTPOINTS /dev/sda'
+run 'id danny'
+run 'systemctl is-active ssh; dpkg -l openssh-server | tail -n1'

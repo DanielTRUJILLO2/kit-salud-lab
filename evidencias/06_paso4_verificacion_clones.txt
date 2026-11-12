@@ -1,0 +1,18 @@
+root@kit-edge:~# hostname; cat /etc/machine-id; ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub; ip -br link show eth0
+kit-edge
+d6b25040346e4f74ac216c40b82446e4
+256 SHA256:umdcz/5XERKVBcI98TdyXSbqHU+SIaqQUTf4hbhc6M0 root@kit-edge (ED25519)
+eth0             UP             08:00:27:e6:98:f3 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+root@kit-srv:~# hostname; cat /etc/machine-id; ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub; ip -br link show eth0
+kit-srv
+bd39d35814e14dfabaedb8a4f72db217
+256 SHA256:FH/oN3u1PJYrsYQ2OiSyeMytUTQISo47U7ccQ5CRkFo root@kit-srv (ED25519)
+eth0             UP             08:00:27:ef:c2:8b <BROADCAST,MULTICAST,UP,LOWER_UP> 
+
+root@cliente-com:~# hostname; cat /etc/machine-id; ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub; ip -br link show eth0
+cliente-com
+dc1ddf6752934fd6b0e2850fa1d39ee8
+256 SHA256:qFBJxkef3jLcM+oZXZaVfaQ4dtJQasf7xloHJciTOxg root@cliente-com (ED25519)
+eth0             UP             08:00:27:55:fb:a2 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+

@@ -1,0 +1,11 @@
+root@kit-edge:~# prueba reload    # systemctl reload radvd
+RA 1: router lifetime 0s, ruta /48 lifetime=1800s, RDNSS lifetime 1800s
+RA 2: router lifetime 0s, ruta /48 lifetime=1800s, RDNSS lifetime 1800s
+Total de RA capturados: 2
+
+root@kit-edge:~# prueba restart   # systemctl restart radvd
+RA 1: router lifetime 0s, ruta /48 lifetime=1800s, RDNSS lifetime 1800s
+RA 2: router lifetime 0s, ruta /48 lifetime=0s, RDNSS lifetime 0s
+RA 3: router lifetime 0s, ruta /48 lifetime=1800s, RDNSS lifetime 1800s
+Total de RA capturados: 3
+

@@ -1,0 +1,14 @@
+root@cliente-cli:~# rdisc6 -1 eth0.10 | grep -E 'Stateful other conf|Recursive DNS'
+Stateful other conf.      :          Yes
+ Recursive DNS server     : fd4b:2c91:7e08:10::1
+
+root@cliente-cli:~# dhclient -6 -S -1 -pf /run/d6.pid -lf /run/d6.leases eth0.10 && echo 'Information-Request respondido'
+Information-Request respondido
+
+root@cliente-cli:~# resumen /run/d6.cap   # los 2 paquetes DHCPv6 capturados con tcpdump -vv, sin cabeceras
+fe80::a00:27ff:fe3e:b7d2.546 > ff02::1:2.547: dhcp6 inf-req (xid=7b23c6 (client-ID hwaddr type 1 
+0800273eb7d2) (option-request DNS-server DNS-search-list Client-FQDN SNTP-servers) (elapsed-time 0))
+fe80::a00:27ff:fee6:98f3.547 > fe80::a00:27ff:fe3e:b7d2.546: dhcp6 reply (xid=7b23c6 (client-ID hwaddr type 1 
+0800273eb7d2) (server-ID hwaddr/time type 1 time 847813503 080027e698f3) (DNS-search-list salud.movil.) 
+(DNS-server fd4b:2c91:7e08:10::1) (lifetime 86400))
+

@@ -1,0 +1,23 @@
+root@kit-srv:~# sed -n '/up ip -6 route add fd4b:2c91:7e08::\/48/,/priority 100/p' /etc/network/interfaces
+    up ip -6 route add fd4b:2c91:7e08::/48 via fd4b:2c91:7e08:20::1 dev eth0.20
+    up ip route add 10.77.20.0/24 dev eth0.20 table 20
+    up ip route add 10.77.0.0/16 via 10.77.20.1 dev eth0.20 table 20
+    up ip rule add from 10.77.20.0/24 lookup 20 priority 100
+    up ip -6 route add fd4b:2c91:7e08::/48 via fd4b:2c91:7e08:20::1 dev eth0.20 table 20
+    up ip -6 rule add from fd4b:2c91:7e08:20::/64 lookup 20 priority 100
+
+root@kit-srv:~# ip rule show priority 100; ip -6 rule show priority 100
+100:	from 10.77.20.0/24 lookup 20
+100:	from fd4b:2c91:7e08:20::/64 lookup 20
+
+root@kit-srv:~# ip route get 10.77.99.137 from 10.77.20.11
+10.77.99.137 from 10.77.20.11 via 10.77.20.1 dev eth0.20 table 20 uid 0 
+    cache 
+
+root@kit-srv:~# ip -6 route get fd4b:2c91:7e08:99::1 from fd4b:2c91:7e08:20::11
+fd4b:2c91:7e08:99::1 from fd4b:2c91:7e08:20::11 via fd4b:2c91:7e08:20::1 dev eth0.20 table 20 src fd4b:2c91:7e08:20::15 metric 1024 pref medium
+
+root@kit-srv:~# ip route get 10.77.99.137
+10.77.99.137 dev eth0.99 src 10.77.99.10 uid 0 
+    cache 
+

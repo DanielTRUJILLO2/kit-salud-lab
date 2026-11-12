@@ -1,0 +1,51 @@
+root@kit-edge:~# date; hostname -f; cat /etc/debian_version; uname -r
+Wed Nov 11 22:47:04 -05 2026
+kit-edge.salud.movil
+12.15
+6.1.0-54-amd64
+
+root@kit-edge:~# apt-get update -q
+Hit:1 http://security.debian.org/debian-security bookworm-security InRelease
+Hit:2 http://deb.debian.org/debian bookworm InRelease
+Hit:3 http://deb.debian.org/debian bookworm-updates InRelease
+Reading package lists...
+
+root@kit-edge:~# apt-get install -y -q sudo vlan dnsutils tcpdump curl ethtool | tail -n 3
+Setting up tcpdump (4.99.3-1) ...
+Processing triggers for man-db (2.11.2-2) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+
+root@kit-edge:~# cat /etc/modules
+# /etc/modules: kernel modules to load at boot time.
+#
+# This file contains the names of kernel modules that should be loaded
+# at boot time, one per line. Lines beginning with "#" are ignored.
+# Parameters can be specified after the module name.
+
+8021q
+
+root@kit-edge:~# grep GRUB_CMDLINE_LINUX= /etc/default/grub
+GRUB_CMDLINE_LINUX="net.ifnames=0 biosdevname=0"
+
+root@kit-edge:~# update-grub
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-6.1.0-54-amd64
+Found initrd image: /boot/initrd.img-6.1.0-54-amd64
+Found linux image: /boot/vmlinuz-6.1.0-50-amd64
+Found initrd image: /boot/initrd.img-6.1.0-50-amd64
+Warning: os-prober will not be executed to detect other bootable partitions.
+Systems on them will not be added to the GRUB boot configuration.
+Check GRUB_DISABLE_OS_PROBER documentation entry.
+done
+
+root@kit-edge:~# cat /etc/network/interfaces
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet manual
+    up ip link set eth0 up
+
+auto eth1
+iface eth1 inet dhcp
+

@@ -1,0 +1,6 @@
+run 'cat /etc/bind/named.conf.options /etc/bind/named.conf.local'
+run 'named-checkconf && echo named-checkconf OK'
+run 'named-checkzone salud.movil /etc/bind/db.salud.movil'
+run 'dig @10.77.20.15 pacientes.salud.movil A +short'
+run 'dig @fd4b:2c91:7e08:20::15 biblioteca.salud.movil AAAA +short'
+run 'dig @10.77.20.15 salud.movil SOA +short'

@@ -1,0 +1,23 @@
+root@kit-edge:~# journalctl -k --no-pager | grep FW-DROP-COM
+Nov 11 22:55:20 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth0.20 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:08:00 SRC=10.77.30.134 DST=10.77.20.11 LEN=60 TOS=0x00 PREC=0x00 TTL=63 ID=40128 DF PROTO=TCP SPT=47082 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0 
+Nov 11 22:55:21 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth0.20 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:08:00 SRC=10.77.30.134 DST=10.77.20.11 LEN=60 TOS=0x00 PREC=0x00 TTL=63 ID=40129 DF PROTO=TCP SPT=47082 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0 
+Nov 11 22:55:22 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth1 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:08:00 SRC=10.77.30.134 DST=209.253.210.112 LEN=76 TOS=0x18 PREC=0xA0 TTL=63 ID=16602 DF PROTO=UDP SPT=41766 DPT=123 LEN=56 
+Nov 11 22:55:23 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth0.20 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:08:00 SRC=10.77.30.134 DST=10.77.20.11 LEN=60 TOS=0x00 PREC=0x00 TTL=63 ID=40130 DF PROTO=TCP SPT=47082 DPT=80 WINDOW=64240 RES=0x00 SYN URGP=0 
+Nov 11 22:55:25 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth0.20 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:86:dd SRC=fd4b:2c91:7e08:0030:0a00:27ff:fe55:fba2 DST=fd4b:2c91:7e08:0020:0000:0000:0000:0011 LEN=80 TC=0 HOPLIMIT=63 FLOWLBL=236701 PROTO=TCP SPT=40466 DPT=80 WINDOW=64800 RES=0x00 SYN URGP=0 
+Nov 11 22:55:33 kit-edge kernel: FW-DROP-COM IN=eth0.30 OUT=eth1 MAC=08:00:27:e6:98:f3:08:00:27:55:fb:a2:08:00 SRC=10.77.30.134 DST=200.25.3.17 LEN=76 TOS=0x18 PREC=0xA0 TTL=63 ID=6216 DF PROTO=UDP SPT=55043 DPT=123 LEN=56 
+
+root@kit-edge:~# nft list chain inet fw forward
+table inet fw {
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state { established, related } accept
+		ct state invalid drop
+		iifname "eth0.30" oifname "eth0.20" ip daddr { 10.77.20.12, 10.77.20.13 } tcp dport { 80, 443 } accept
+		iifname "eth0.30" oifname "eth0.20" ip6 daddr { fd4b:2c91:7e08:20::12, fd4b:2c91:7e08:20::13 } tcp dport { 80, 443 } accept
+		iifname "eth0.10" oifname "eth0.20" ip daddr { 10.77.20.11, 10.77.20.12, 10.77.20.13 } tcp dport { 80, 443 } accept
+		iifname "eth0.10" oifname "eth0.20" ip6 daddr { fd4b:2c91:7e08:20::11, fd4b:2c91:7e08:20::12, fd4b:2c91:7e08:20::13 } tcp dport { 80, 443 } accept
+		iifname "eth0.99" oifname { "eth0.10", "eth0.20" } accept
+		iifname "eth0.30" limit rate 5/minute log prefix "FW-DROP-COM " counter packets 6 bytes 412 drop
+	}
+}
+

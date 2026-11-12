@@ -1,0 +1,37 @@
+root@kit-edge:~# grep -n "interface" /etc/unbound/unbound.conf.d/kit.conf
+3:    interface: 127.0.0.1
+4:    interface: ::1
+5:    interface: 10.77.10.1
+6:    interface: 10.77.20.1
+7:    interface: 10.77.30.1
+8:    interface: 10.77.99.1
+9:    interface: fd4b:2c91:7e08:10::1
+10:    interface: fd4b:2c91:7e08:20::1
+11:    interface: fd4b:2c91:7e08:30::1
+12:    interface: fd4b:2c91:7e08:99::1
+
+root@kit-edge:~# unbound-checkconf
+unbound-checkconf: no errors in /etc/unbound/unbound.conf
+
+root@kit-edge:~# systemctl restart unbound; systemctl is-active unbound
+active
+
+root@kit-edge:~# dig @127.0.0.1 pacientes.salud.movil +short
+10.77.20.11
+
+root@kit-edge:~# dig @::1 biblioteca.salud.movil AAAA +short
+fd4b:2c91:7e08:20::12
+
+root@kit-edge:~# nft -c -f /etc/nftables.conf && echo "sintaxis OK"
+sintaxis OK
+
+root@kit-edge:~# nft -f /etc/nftables.conf
+
+root@kit-edge:~# nft list table ip nat
+table ip nat {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname "eth1" ip saddr 10.77.0.0/16 masquerade
+	}
+}
+

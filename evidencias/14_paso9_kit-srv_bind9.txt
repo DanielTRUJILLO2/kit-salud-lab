@@ -1,0 +1,66 @@
+root@kit-srv:~# apt-get install -y -q bind9 | tail -n 2
+Created symlink /etc/systemd/system/multi-user.target.wants/named.service → /lib/systemd/system/named.service.
+Processing triggers for man-db (2.11.2-2) ...
+
+root@kit-srv:~# cat /etc/bind/named.conf.options /etc/bind/named.conf.local /etc/bind/db.salud.movil
+options {
+    directory "/var/cache/bind";
+    listen-on { 10.77.20.15; };
+    listen-on-v6 { fd4b:2c91:7e08:20::15; };
+    recursion no;
+    allow-query { 10.77.0.0/16; fd4b:2c91:7e08::/48; };
+};
+zone "salud.movil" {
+    type master;
+    file "/etc/bind/db.salud.movil";
+};
+$TTL 3600
+@   IN SOA ns1.salud.movil. admin.salud.movil. (
+        2026111101 ; serial
+        3600       ; refresh
+        900        ; retry
+        604800     ; expire
+        300 )      ; negative TTL
+@           IN NS   ns1.salud.movil.
+ns1         IN A    10.77.20.15
+ns1         IN AAAA fd4b:2c91:7e08:20::15
+pacientes   IN A    10.77.20.11
+pacientes   IN AAAA fd4b:2c91:7e08:20::11
+biblioteca  IN A    10.77.20.12
+biblioteca  IN AAAA fd4b:2c91:7e08:20::12
+registro    IN A    10.77.20.13
+registro    IN AAAA fd4b:2c91:7e08:20::13
+archivos    IN A    10.77.20.14
+archivos    IN AAAA fd4b:2c91:7e08:20::14
+ntp         IN A    10.77.20.1
+ntp         IN AAAA fd4b:2c91:7e08:20::1
+
+root@kit-srv:~# named-checkconf && echo named-checkconf OK
+named-checkconf OK
+
+root@kit-srv:~# named-checkzone salud.movil /etc/bind/db.salud.movil
+zone salud.movil/IN: loaded serial 2026111101
+OK
+
+root@kit-srv:~# systemctl restart named
+
+root@kit-srv:~# systemctl status named --no-pager | head -n 12
+● named.service - BIND Domain Name Server
+     Loaded: loaded (/lib/systemd/system/named.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-11-11 22:53:11 -05; 54ms ago
+       Docs: man:named(8)
+   Main PID: 1075 (named)
+     Status: "running"
+      Tasks: 4 (limit: 1693)
+     Memory: 28.1M
+        CPU: 67ms
+     CGroup: /system.slice/named.service
+             └─1075 /usr/sbin/named -f -u bind
+
+
+root@kit-srv:~# dig @10.77.20.15 pacientes.salud.movil A +short
+10.77.20.11
+
+root@kit-srv:~# dig @fd4b:2c91:7e08:20::15 pacientes.salud.movil AAAA +short
+fd4b:2c91:7e08:20::11
+

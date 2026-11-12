@@ -1,0 +1,51 @@
+root@kit-edge:~# uptime -p; systemctl is-active dnsmasq radvd unbound nftables chrony squid | paste -sd" "
+up 1 minute
+active active active active active active
+
+root@kit-edge:~# grep nameserver /etc/resolv.conf; nft list tables | paste -sd" "
+nameserver 127.0.0.1
+table inet fw table ip nat
+
+root@kit-srv:~# uptime -p; systemctl is-active named nginx | paste -sd" "
+up 2 minutes
+active active
+
+root@kit-srv:~# ip rule show priority 100; timedatectl timesync-status | grep Server
+100:	from 10.77.20.0/24 lookup 20
+       Server: 10.77.20.1 (10.77.20.1)
+
+root@cliente-com:~# uptime -p; ip -br -4 a | grep eth0\.; timedatectl | grep synchronized
+up 2 minutes
+eth0.30@eth0     UP             10.77.30.134/24 
+System clock synchronized: no
+
+root@cliente-com:~# curl -s -m 5 http://pacientes.salud.movil; echo "pacientes codigo: $?"
+pacientes codigo: 28
+
+root@cliente-com:~# curl -s -o /dev/null -m 8 -w "Internet HTTPS: %{http_code}\n" https://deb.debian.org/debian/
+Internet HTTPS: 000
+
+root@cliente-cli:~# uptime -p; ip -br -4 a | grep eth0\.; timedatectl | grep synchronized
+up 2 minutes
+eth0.10@eth0     UP             10.77.10.174/24 
+System clock synchronized: yes
+
+root@cliente-cli:~# curl -s -m 5 http://pacientes.salud.movil; echo "pacientes codigo: $?"
+pacientes (prueba)
+pacientes codigo: 0
+
+root@cliente-cli:~# curl -s -o /dev/null -m 8 -w "Internet HTTPS: %{http_code}\n" https://deb.debian.org/debian/
+Internet HTTPS: 200
+
+root@cliente-adm:~# uptime -p; ip -br -4 a | grep eth0\.; timedatectl | grep synchronized
+up 2 minutes
+eth0.99@eth0     UP             10.77.99.137/24 
+System clock synchronized: yes
+
+root@cliente-adm:~# curl -s -m 5 http://pacientes.salud.movil; echo "pacientes codigo: $?"
+pacientes (prueba)
+pacientes codigo: 0
+
+root@cliente-adm:~# curl -s -o /dev/null -m 8 -w "Internet HTTPS: %{http_code}\n" https://deb.debian.org/debian/
+Internet HTTPS: 200
+

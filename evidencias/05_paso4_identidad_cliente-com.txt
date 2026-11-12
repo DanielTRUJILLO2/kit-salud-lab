@@ -1,0 +1,27 @@
+root@kit-edge:~# hostname
+kit-edge
+
+Initializing machine ID from D-Bus machine ID.
+root@cliente-com:~# hostnamectl --static
+cliente-com
+
+root@cliente-com:~# cat /etc/hosts
+127.0.0.1	localhost
+127.0.1.1	cliente-com.salud.movil	cliente-com
+
+# The following lines are desirable for IPv6 capable hosts
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+
+root@cliente-com:~# cat /etc/machine-id
+25281f9465be4aad980249e50b628f27
+
+root@cliente-com:~# ls /etc/ssh/ssh_host_*
+/etc/ssh/ssh_host_ecdsa_key
+/etc/ssh/ssh_host_ecdsa_key.pub
+/etc/ssh/ssh_host_ed25519_key
+/etc/ssh/ssh_host_ed25519_key.pub
+/etc/ssh/ssh_host_rsa_key
+/etc/ssh/ssh_host_rsa_key.pub
+

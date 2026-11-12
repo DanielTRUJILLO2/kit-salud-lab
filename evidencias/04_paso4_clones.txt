@@ -1,0 +1,24 @@
+﻿== kit-edge
+
+Memory size:                 1024MB
+NIC 1:                       MAC: 080027E698F3, Attachment: Internal Network 'trunk', Cable connected: on, Trace: off 
+(file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none
+NIC 2:                       MAC: 080027DB4FD8, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 
+82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2 Rule(0):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2222, guest ip = , guest port = 22
+== kit-srv
+Memory size:                 1536MB
+NIC 1:                       MAC: 080027EFC28B, Attachment: Internal Network 'trunk', Cable connected: on, Trace: off 
+(file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none
+NIC 2:                       MAC: 080027CB6C07, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 
+82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2 Rule(0):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2223, guest ip = , guest port = 22
+== cliente-com
+Memory size:                 1024MB
+NIC 1:                       MAC: 08002755FBA2, Attachment: Internal Network 'trunk', Cable connected: on, Trace: off 
+(file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none
+NIC 2:                       MAC: 080027097D5C, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 
+82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none
+NIC 2 Rule(0):   name = ssh, protocol = tcp, host ip = 127.0.0.1, host port = 2224, guest ip = , guest port = 22
+
+

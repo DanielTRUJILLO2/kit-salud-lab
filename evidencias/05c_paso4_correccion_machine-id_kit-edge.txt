@@ -1,0 +1,11 @@
+root@kit-edge:~# cat /etc/machine-id; ls -l /var/lib/dbus/machine-id
+25281f9465be4aad980249e50b628f27
+-rw-r--r-- 1 root root 33 Nov 11 22:41 /var/lib/dbus/machine-id
+
+root@kit-edge:~# systemd-machine-id-setup
+Initializing machine ID from random generator.
+
+root@kit-edge:~# cat /etc/machine-id; ls -l /var/lib/dbus/machine-id
+d6b25040346e4f74ac216c40b82446e4
+lrwxrwxrwx 1 root root 15 Nov 11 22:50 /var/lib/dbus/machine-id -> /etc/machine-id
+

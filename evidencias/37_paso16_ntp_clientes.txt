@@ -1,0 +1,51 @@
+root@kit-srv:~# cat /etc/systemd/timesyncd.conf.d/kit.conf
+[Time]
+NTP=10.77.20.1
+FallbackNTP=
+
+root@kit-srv:~# timedatectl timesync-status | head -n 6
+       Server: 10.77.20.1 (10.77.20.1)
+Poll interval: 1min 4s (min: 32s; max 34min 8s)
+         Leap: normal
+      Version: 4
+      Stratum: 10
+    Reference: 7F7F0101
+
+root@kit-srv:~# timedatectl | grep -E "synchronized|NTP service"
+System clock synchronized: yes
+              NTP service: active
+
+root@cliente-cli:~# cat /etc/systemd/timesyncd.conf.d/kit.conf
+[Time]
+NTP=ntp.salud.movil
+FallbackNTP=
+
+root@cliente-cli:~# timedatectl timesync-status | head -n 6
+       Server: fd4b:2c91:7e08:20::1 (ntp.salud.movil)
+Poll interval: 32s (min: 32s; max 34min 8s)
+         Leap: normal
+      Version: 4
+      Stratum: 10
+    Reference: 7F7F0101
+
+root@cliente-cli:~# timedatectl | grep -E "synchronized|NTP service"
+System clock synchronized: yes
+              NTP service: active
+
+root@cliente-adm:~# cat /etc/systemd/timesyncd.conf.d/kit.conf
+[Time]
+NTP=ntp.salud.movil
+FallbackNTP=
+
+root@cliente-adm:~# timedatectl timesync-status | head -n 6
+       Server: fd4b:2c91:7e08:20::1 (ntp.salud.movil)
+Poll interval: 1min 4s (min: 32s; max 34min 8s)
+         Leap: normal
+      Version: 4
+      Stratum: 10
+    Reference: 7F7F0101
+
+root@cliente-adm:~# timedatectl | grep -E "synchronized|NTP service"
+System clock synchronized: yes
+              NTP service: active
+

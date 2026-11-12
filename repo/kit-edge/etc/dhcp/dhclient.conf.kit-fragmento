@@ -1,0 +1,3 @@
+# kit-edge: usar el Unbound local (C4)
+supersede domain-name-servers 127.0.0.1;
+supersede domain-search "salud.movil";

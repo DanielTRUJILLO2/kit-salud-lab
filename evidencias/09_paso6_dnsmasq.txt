@@ -1,0 +1,52 @@
+root@kit-edge:~# apt-get install -y -q dnsmasq | tail -n 2
+Processing triggers for man-db (2.11.2-2) ...
+Processing triggers for dbus (1.14.10-1~deb12u1) ...
+
+root@kit-edge:~# cat /etc/dnsmasq.d/kit.conf
+port=0
+bind-dynamic
+interface=eth0.10
+interface=eth0.30
+interface=eth0.99
+dhcp-authoritative
+log-dhcp
+
+dhcp-range=set:v10,10.77.10.100,10.77.10.199,12h
+dhcp-range=set:v30,10.77.30.50,10.77.30.250,2h
+dhcp-range=set:v99,10.77.99.100,10.77.99.150,12h
+
+dhcp-option=tag:v10,option:router,10.77.10.1
+dhcp-option=tag:v10,option:dns-server,10.77.10.1
+dhcp-option=tag:v30,option:router,10.77.30.1
+dhcp-option=tag:v30,option:dns-server,10.77.30.1
+dhcp-option=tag:v99,option:router,10.77.99.1
+dhcp-option=tag:v99,option:dns-server,10.77.99.1
+dhcp-option=option:domain-name,salud.movil
+
+root@kit-edge:~# dnsmasq --test
+dnsmasq: syntax check OK.
+
+root@kit-edge:~# systemctl restart dnsmasq
+
+root@kit-edge:~# systemctl status dnsmasq --no-pager
+● dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server
+     Loaded: loaded (/lib/systemd/system/dnsmasq.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-11-11 22:51:51 -05; 25ms ago
+    Process: 1440 ExecStartPre=/usr/share/dnsmasq/systemd-helper checkconfig (code=exited, status=0/SUCCESS)
+    Process: 1445 ExecStart=/usr/share/dnsmasq/systemd-helper exec (code=exited, status=0/SUCCESS)
+    Process: 1451 ExecStartPost=/usr/share/dnsmasq/systemd-helper start-resolvconf (code=exited, status=0/SUCCESS)
+   Main PID: 1450 (dnsmasq)
+      Tasks: 1 (limit: 1090)
+     Memory: 700.0K
+        CPU: 105ms
+     CGroup: /system.slice/dnsmasq.service
+             └─1450 /usr/sbin/dnsmasq -x /run/dnsmasq/dnsmasq.pid -u dnsmasq -7 /etc/dnsmasq.d,.dpkg-dist,.dpkg-old,.dpkg-new --local-service --trust-anchor=.,20326,8,2,E06D44B80B8F1D39A95C0B0D7C65D08458E880409BBC683457104237C7F8EC8D --trust-anchor=.,38696,8,2,683D2D0ACB8C9B712A1948B27F741219298D0A450D612C483AF444A4C0FB2B16
+
+Nov 11 22:51:51 kit-edge systemd[1]: Starting dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server...
+Nov 11 22:51:51 kit-edge dnsmasq[1450]: started, version 2.90 DNS disabled
+Nov 11 22:51:51 kit-edge dnsmasq[1450]: compile time options: IPv6 GNU-getopt DBus no-UBus i18n IDN2 DHCP DHCPv6 no-Lua TFTP conntrack ipset nftset auth cryptohash DNSSEC loop-detect inotify dumpfile
+Nov 11 22:51:51 kit-edge dnsmasq-dhcp[1450]: DHCP, IP range 10.77.99.100 -- 10.77.99.150, lease time 12h
+Nov 11 22:51:51 kit-edge dnsmasq-dhcp[1450]: DHCP, IP range 10.77.30.50 -- 10.77.30.250, lease time 2h
+Nov 11 22:51:51 kit-edge dnsmasq-dhcp[1450]: DHCP, IP range 10.77.10.100 -- 10.77.10.199, lease time 12h
+Nov 11 22:51:51 kit-edge systemd[1]: Started dnsmasq.service - dnsmasq - A lightweight DHCP and caching DNS server.
+

@@ -1,0 +1,5 @@
+run 'hostnamectl --static; cat /etc/machine-id'
+run 'cat /etc/network/interfaces | grep -A2 eth0.99'
+run 'ip -br a show eth0.99'
+run 'ip -4 route; ip -6 route | grep -E "/48|default"'
+run 'grep -E "nameserver|search" /etc/resolv.conf'

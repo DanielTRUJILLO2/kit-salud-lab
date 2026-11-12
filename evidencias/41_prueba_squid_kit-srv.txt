@@ -1,0 +1,22 @@
+root@kit-srv:~# curl -s -o /dev/null -D - -x http://10.77.20.1:3128 http://deb.debian.org/debian/pool/main/h/hello/hello_2.10-3_amd64.deb | grep -iE '^HTTP|^X-Cache:|^Content-Length'
+HTTP/1.1 200 OK
+Content-Length: 53080
+X-Cache: HIT, MISS
+X-Cache: MISS from kit-edge
+
+root@kit-srv:~# curl -s -o /dev/null -D - -x http://10.77.20.1:3128 http://deb.debian.org/debian/pool/main/h/hello/hello_2.10-3_amd64.deb | grep -iE '^HTTP|^X-Cache:|^Content-Length'
+HTTP/1.1 200 OK
+Content-Length: 53080
+X-Cache: HIT, MISS
+X-Cache: HIT from kit-edge
+
+root@kit-srv:~# curl -s -o /dev/null -w 'HTTPS por CONNECT: %{http_code}\n' -x http://10.77.20.1:3128 https://deb.debian.org/debian/
+HTTPS por CONNECT: 200
+
+root@kit-srv:~# cat /etc/apt/apt.conf.d/01proxy-kit
+Acquire::http::Proxy "http://10.77.20.1:3128";
+
+root@kit-srv:~# apt-get update 2>&1 | tail -n 2
+Fetched 977 kB in 2s (520 kB/s)
+Reading package lists...
+

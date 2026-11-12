@@ -1,0 +1,20 @@
+$TTL 3600
+@   IN SOA ns1.salud.movil. admin.salud.movil. (
+        2026111101 ; serial
+        3600       ; refresh
+        900        ; retry
+        604800     ; expire
+        300 )      ; negative TTL
+@           IN NS   ns1.salud.movil.
+ns1         IN A    10.77.20.15
+ns1         IN AAAA fd4b:2c91:7e08:20::15
+pacientes   IN A    10.77.20.11
+pacientes   IN AAAA fd4b:2c91:7e08:20::11
+biblioteca  IN A    10.77.20.12
+biblioteca  IN AAAA fd4b:2c91:7e08:20::12
+registro    IN A    10.77.20.13
+registro    IN AAAA fd4b:2c91:7e08:20::13
+archivos    IN A    10.77.20.14
+archivos    IN AAAA fd4b:2c91:7e08:20::14
+ntp         IN A    10.77.20.1
+ntp         IN AAAA fd4b:2c91:7e08:20::1

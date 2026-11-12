@@ -1,0 +1,7 @@
+run 'date; hostname'
+run 'curl -m 5 http://10.77.20.11; echo "codigo de salida: $?"'
+run 'curl -s http://biblioteca.salud.movil'
+run 'curl -6 -m 5 http://[fd4b:2c91:7e08:20::11]; echo "codigo de salida: $?"'
+run 'curl -6 -s http://[fd4b:2c91:7e08:20::12]'
+run 'curl -s -m 5 http://registro.salud.movil'
+run 'curl -m 5 http://pacientes.salud.movil; echo "codigo de salida: $?"'

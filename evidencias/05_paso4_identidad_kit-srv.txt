@@ -1,0 +1,32 @@
+root@kit-edge:~# hostname
+kit-edge
+
+root@kit-srv:~# ls -l /var/lib/dbus/machine-id
+-rw-r--r-- 1 root root 33 Nov 11 22:41 /var/lib/dbus/machine-id
+
+root@kit-srv:~# systemd-machine-id-setup
+Initializing machine ID from random generator.
+
+root@kit-srv:~# hostnamectl --static
+kit-srv
+
+root@kit-srv:~# cat /etc/hosts
+127.0.0.1	localhost
+127.0.1.1	kit-srv.salud.movil	kit-srv
+
+# The following lines are desirable for IPv6 capable hosts
+::1     localhost ip6-localhost ip6-loopback
+ff02::1 ip6-allnodes
+ff02::2 ip6-allrouters
+
+root@kit-srv:~# cat /etc/machine-id
+bd39d35814e14dfabaedb8a4f72db217
+
+root@kit-srv:~# ls /etc/ssh/ssh_host_*
+/etc/ssh/ssh_host_ecdsa_key
+/etc/ssh/ssh_host_ecdsa_key.pub
+/etc/ssh/ssh_host_ed25519_key
+/etc/ssh/ssh_host_ed25519_key.pub
+/etc/ssh/ssh_host_rsa_key
+/etc/ssh/ssh_host_rsa_key.pub
+

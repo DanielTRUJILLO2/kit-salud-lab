@@ -1,0 +1,7 @@
+run 'date; hostname'
+run 'dig pacientes.salud.movil A +short'
+run 'dig pacientes.salud.movil AAAA +short'
+run 'dig @fd4b:2c91:7e08:30::1 biblioteca.salud.movil AAAA +short'
+run 'curl -s http://biblioteca.salud.movil'
+run 'curl -s -m 5 http://pacientes.salud.movil'
+run 'dig biblioteca.salud.movil'

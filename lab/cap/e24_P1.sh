@@ -1,0 +1,8 @@
+run 'date; hostname'
+run 'ip -br a'
+run 'ip -4 route'
+run 'ip -6 route'
+run 'cat /etc/resolv.conf'
+run 'ping -c2 10.77.30.1'
+run 'ping -6 -c2 fd4b:2c91:7e08:30::1'
+run 'sysctl net.ipv6.conf.eth0/30.accept_ra_rt_info_max_plen'

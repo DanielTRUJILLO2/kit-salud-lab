@@ -1,0 +1,6 @@
+run 'date'
+run 'ip -br a'
+run 'ip route'
+run 'ip -6 route'
+run 'ping -c2 10.77.20.1'
+run 'ping -6 -c2 fd4b:2c91:7e08:20::1'

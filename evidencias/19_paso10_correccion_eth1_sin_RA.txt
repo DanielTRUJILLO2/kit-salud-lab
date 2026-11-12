@@ -1,0 +1,24 @@
+root@cliente-com:~# cat /etc/sysctl.d/99-lab.conf
+net.ipv6.conf.all.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.default.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.eth1.accept_ra = 0
+net.ipv6.conf.eth1.autoconf = 0
+
+root@cliente-com:~# sysctl -p /etc/sysctl.d/99-lab.conf
+net.ipv6.conf.all.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.default.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.eth1.accept_ra = 0
+net.ipv6.conf.eth1.autoconf = 0
+
+root@cliente-com:~# ip -6 route del default via fe80::2 dev eth1; ip -6 addr flush dev eth1 scope global
+
+root@cliente-com:~# ip -6 route
+fd17:625c:f037:3::/64 dev eth1 proto kernel metric 256 expires 86368sec pref medium
+fd4b:2c91:7e08:30::/64 dev eth0.30 proto kernel metric 256 expires 86360sec pref medium
+fd4b:2c91:7e08::/48 via fe80::a00:27ff:fee6:98f3 dev eth0.30 proto ra metric 1024 expires 1760sec pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+fe80::/64 dev eth0.30 proto kernel metric 256 pref medium
+fe80::/64 dev eth1 proto kernel metric 256 pref medium
+
+root@cliente-com:~# ip -6 route del fd17:625c:f037:3::/64 dev eth1
+

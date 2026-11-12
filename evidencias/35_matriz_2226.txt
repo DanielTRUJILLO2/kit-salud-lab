@@ -1,0 +1,25 @@
+root@cliente-adm:~# hostname; ip -br -4 a | grep eth0\.
+cliente-adm
+eth0.99@eth0     UP             10.77.99.137/24 
+
+root@cliente-adm:~# echo "SSH a kit-edge (10.77.99.1:22): $(t 10.77.99.1 22)"
+SSH a kit-edge (10.77.99.1:22): abierto
+
+root@cliente-adm:~# echo "SSH a kit-srv  (10.77.20.10:22): $(t 10.77.20.10 22)"
+SSH a kit-srv  (10.77.20.10:22): abierto
+
+root@cliente-adm:~# curl -s -m 5 http://pacientes.salud.movil; echo "pacientes codigo: $?"
+pacientes (prueba)
+pacientes codigo: 0
+
+root@cliente-adm:~# curl -s -o /dev/null -m 8 -w "Internet HTTP: %{http_code}\n" http://deb.debian.org/debian/; echo "codigo: $?"
+Internet HTTP: 200
+codigo: 0
+
+root@cliente-adm:~# curl -s -o /dev/null -m 8 -w "Internet HTTPS: %{http_code}\n" https://deb.debian.org/debian/; echo "codigo: $?"
+Internet HTTPS: 200
+codigo: 0
+
+root@cliente-adm:~# ping -c1 -W2 1.1.1.1 >/dev/null; echo "ping a Internet codigo: $? (0 = responde)"
+ping a Internet codigo: 1 (0 = responde)
+

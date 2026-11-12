@@ -1,0 +1,14 @@
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet manual
+    up ip link set eth0 up
+
+auto eth0.30
+iface eth0.30 inet dhcp
+iface eth0.30 inet6 auto
+
+auto eth1
+iface eth1 inet static
+    address 10.0.3.15/24

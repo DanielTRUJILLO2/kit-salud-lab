@@ -1,0 +1,1 @@
+run 'nft list ruleset'

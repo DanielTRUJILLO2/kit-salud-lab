@@ -1,0 +1,23 @@
+root@kit-srv:~# apt-get install -y -q nginx | tail -n 2
+Upgrading binary: nginx.
+Processing triggers for man-db (2.11.2-2) ...
+
+root@kit-srv:~# cat /etc/nginx/conf.d/kit.conf
+server { listen 10.77.20.11:80; listen [fd4b:2c91:7e08:20::11]:80; root /var/www/pacientes; }
+server { listen 10.77.20.12:80; listen [fd4b:2c91:7e08:20::12]:80; root /var/www/biblioteca; }
+server { listen 10.77.20.13:80; listen [fd4b:2c91:7e08:20::13]:80; root /var/www/registro; }
+
+root@kit-srv:~# nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+root@kit-srv:~# systemctl restart nginx
+
+root@kit-srv:~# curl -s http://10.77.20.11; curl -s http://10.77.20.12; curl -s http://10.77.20.13
+pacientes (prueba)
+biblioteca (prueba)
+registro (prueba)
+
+root@kit-srv:~# curl -s http://[fd4b:2c91:7e08:20::12]
+biblioteca (prueba)
+

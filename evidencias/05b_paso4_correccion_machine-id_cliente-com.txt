@@ -1,0 +1,11 @@
+root@cliente-com:~# cat /etc/machine-id; ls -l /var/lib/dbus/machine-id
+25281f9465be4aad980249e50b628f27
+-rw-r--r-- 1 root root 33 Nov 11 22:41 /var/lib/dbus/machine-id
+
+root@cliente-com:~# systemd-machine-id-setup
+Initializing machine ID from random generator.
+
+root@cliente-com:~# cat /etc/machine-id; ls -l /var/lib/dbus/machine-id
+dc1ddf6752934fd6b0e2850fa1d39ee8
+lrwxrwxrwx 1 root root 15 Nov 11 22:50 /var/lib/dbus/machine-id -> /etc/machine-id
+

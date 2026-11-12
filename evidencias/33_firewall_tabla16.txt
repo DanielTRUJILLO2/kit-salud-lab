@@ -1,0 +1,6 @@
+root@kit-edge:~# nft -c -f /tmp/nftables.nuevo && echo "sintaxis OK"
+sintaxis OK
+
+root@kit-edge:~# nft -f /etc/nftables.conf && echo "reglas aplicadas"
+reglas aplicadas
+

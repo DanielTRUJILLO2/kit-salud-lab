@@ -1,0 +1,38 @@
+root@kit-edge:~# apt-get install -y -q chrony | tail -n 1
+Processing triggers for man-db (2.11.2-2) ...
+
+root@kit-edge:~# cat /etc/chrony/conf.d/kit.conf
+# kit-edge: servidor NTP para las VLAN 10, 20 y 99 (la comunidad no tiene NTP, Tabla 16)
+allow 10.77.10.0/24
+allow 10.77.20.0/24
+allow 10.77.99.0/24
+allow fd4b:2c91:7e08:10::/64
+allow fd4b:2c91:7e08:20::/64
+allow fd4b:2c91:7e08:99::/64
+# Sin Internet, kit-edge sigue sirviendo su propia hora (riesgo de deriva de la hora, chrony con referencia local)
+local stratum 10
+
+root@kit-edge:~# systemctl restart chrony; systemctl is-active chrony; systemctl is-enabled chrony
+active
+enabled
+
+root@kit-edge:~# chronyc tracking | head -n 6
+Reference ID    : 7F7F0101 ()
+Stratum         : 10
+Ref time (UTC)  : Thu Nov 12 15:43:41 2026
+System time     : 0.000009506 seconds fast of NTP time
+Last offset     : -0.012669167 seconds
+RMS offset      : 0.012669167 seconds
+
+root@kit-edge:~# chronyc sources | head -n 8
+MS Name/IP address         Stratum Poll Reach LastRx Last sample               
+===============================================================================
+^? bng01.chrl01-nc.us.uniti>     0   7     0     -     +0ns[   +0ns] +/-    0ns
+^? 0.co.ntp.edgeuno.com          0   6     0     -     +0ns[   +0ns] +/-    0ns
+^? 1.co.ntp.edgeuno.com          0   6     0     -     +0ns[   +0ns] +/-    0ns
+^* 0.cl.ntp.edgeuno.com          2   6    17    20    -34ms[  -47ms] +/-  175ms
+
+root@kit-edge:~# ss -lnu | grep ':123 '
+UNCONN 0      0                     0.0.0.0:123       0.0.0.0:*          
+UNCONN 0      0                        [::]:123          [::]:*          
+

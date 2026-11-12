@@ -1,0 +1,40 @@
+root@cliente-com:~# date; hostname
+Wed Nov 11 22:55:05 -05 2026
+cliente-com
+
+root@cliente-com:~# dig pacientes.salud.movil A +short
+10.77.20.11
+
+root@cliente-com:~# dig pacientes.salud.movil AAAA +short
+fd4b:2c91:7e08:20::11
+
+root@cliente-com:~# dig @fd4b:2c91:7e08:30::1 biblioteca.salud.movil AAAA +short
+fd4b:2c91:7e08:20::12
+
+root@cliente-com:~# curl -s http://biblioteca.salud.movil
+biblioteca (prueba)
+
+root@cliente-com:~# curl -s -m 5 http://pacientes.salud.movil
+pacientes (prueba)
+
+root@cliente-com:~# dig biblioteca.salud.movil
+
+; <<>> DiG 9.18.49-1~deb12u3-Debian <<>> biblioteca.salud.movil
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 55593
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;biblioteca.salud.movil.		IN	A
+
+;; ANSWER SECTION:
+biblioteca.salud.movil.	3600	IN	A	10.77.20.12
+
+;; Query time: 8 msec
+;; SERVER: 10.77.30.1#53(10.77.30.1) (UDP)
+;; WHEN: Wed Nov 11 22:55:06 -05 2026
+;; MSG SIZE  rcvd: 67
+

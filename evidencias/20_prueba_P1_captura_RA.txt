@@ -1,0 +1,18 @@
+root@cliente-com:~# timeout 25 tcpdump -ni eth0.30 -vv -c 2 'icmp6 and ip6[40] == 134' 2>&1 | grep -vE '0x00'
+tcpdump: listening on eth0.30, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+22:54:55.301785 IP6 (flowlabel 0x7f213, hlim 255, next-header ICMPv6 (58) payload length: 104) fe80::a00:27ff:fee6:98f3 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 104
+	hop limit 64, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  prefix info option (3), length 32 (4): fd4b:2c91:7e08:30::/64, Flags [onlink, auto], valid time 86400s, pref. time 14400s
+	  route info option (24), length 24 (3):  fd4b:2c91:7e08::/48, pref=medium, lifetime=0s
+	  rdnss option (25), length 24 (3):  lifetime 0s, addr: fd4b:2c91:7e08:30::1
+	  source link-address option (1), length 8 (1): 08:00:27:e6:98:f3
+22:54:55.417387 IP6 (flowlabel 0x7f213, hlim 255, next-header ICMPv6 (58) payload length: 104) fe80::a00:27ff:fee6:98f3 > ff02::1: [icmp6 sum ok] ICMP6, router advertisement, length 104
+	hop limit 64, Flags [none], pref medium, router lifetime 0s, reachable time 0ms, retrans timer 0ms
+	  prefix info option (3), length 32 (4): fd4b:2c91:7e08:30::/64, Flags [onlink, auto], valid time 86400s, pref. time 14400s
+	  route info option (24), length 24 (3):  fd4b:2c91:7e08::/48, pref=medium, lifetime=1800s
+	  rdnss option (25), length 24 (3):  lifetime 1800s, addr: fd4b:2c91:7e08:30::1
+	  source link-address option (1), length 8 (1): 08:00:27:e6:98:f3
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
+

@@ -1,0 +1,32 @@
+root@kit-edge:~# hostname; cat /etc/debian_version; uname -r
+kit-edge
+12.15
+6.1.0-54-amd64
+
+root@kit-edge:~# dpkg-query -W dnsmasq-base radvd unbound nftables vlan tcpdump
+dnsmasq-base	2.90-4~deb12u2
+nftables	1.0.6-2+deb12u2
+radvd	1:2.19-1+b1
+tcpdump	4.99.3-1
+unbound	1.17.1-2+deb12u4
+vlan	2.0.5
+
+root@kit-srv:~# hostname; cat /etc/debian_version; uname -r
+kit-srv
+12.15
+6.1.0-54-amd64
+
+root@kit-srv:~# dpkg-query -W bind9 nginx
+bind9	1:9.18.49-1~deb12u3
+nginx	1.22.1-9+deb12u10
+
+root@cliente-com:~# hostname; cat /etc/debian_version; uname -r
+cliente-com
+12.15
+6.1.0-54-amd64
+
+root@cliente-com:~# dpkg-query -W isc-dhcp-client curl bind9-dnsutils
+bind9-dnsutils	1:9.18.49-1~deb12u3
+curl	7.88.1-10+deb12u15
+isc-dhcp-client	4.4.3-P1-2
+

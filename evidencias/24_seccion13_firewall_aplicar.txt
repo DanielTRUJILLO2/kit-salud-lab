@@ -1,0 +1,27 @@
+root@kit-edge:~# nft -f /etc/nftables.conf
+
+root@kit-edge:~# systemctl enable nftables
+Created symlink /etc/systemd/system/sysinit.target.wants/nftables.service → /lib/systemd/system/nftables.service.
+
+root@kit-edge:~# nft list ruleset
+table inet fw {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state { established, related } accept
+		ct state invalid drop
+		iif "lo" accept
+		icmp type { destination-unreachable, echo-request, time-exceeded } accept
+		icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, echo-request, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+		iifname { "eth0.10", "eth0.20", "eth0.30", "eth0.99" } udp dport { 53, 67 } accept
+		iifname { "eth0.10", "eth0.20", "eth0.30", "eth0.99" } tcp dport 53 accept
+		iifname "eth0.99" tcp dport 22 accept
+		iifname "eth1" tcp dport 22 accept
+		iifname "eth1" udp sport 67 udp dport 68 accept
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+		ct state { established, related } accept
+		ct state invalid drop
+		iifname "eth0.30" oifname "eth0.20" ip daddr { 10.77.20.12, 10.77.20.13 } tcp dport { 80, 443 } accept
+		iifname "eth0.30" oifname "eth0.20" ip6 daddr { fd4b:2c91:7e0

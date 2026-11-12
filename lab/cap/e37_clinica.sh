@@ -1,0 +1,8 @@
+run 'date; hostname'
+run 'ip -br a show eth0.10'
+run 'ip -4 route; ip -6 route | grep -E "/48|default"'
+run 'cat /etc/resolv.conf'
+run 'curl -s -m 5 http://pacientes.salud.movil; echo "codigo: $?"'
+run 'curl -6 -s -m 5 http://[fd4b:2c91:7e08:20::11]; echo "codigo: $?"'
+run 'curl -s http://biblioteca.salud.movil; curl -s http://registro.salud.movil'
+run 'curl -s -o /dev/null -m 10 -w "Internet: HTTP %{http_code}\n" http://deb.debian.org/debian/'

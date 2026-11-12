@@ -1,0 +1,11 @@
+﻿
+intnet1="trunk"
+nic1="intnet"
+nictype1="82540EM"
+nic2="nat"
+nictype2="82540EM"
+Forwarding(0)="ssh,tcp,127.0.0.1,2222,,22"
+
+
+NIC 1:                       MAC: 080027E698F3, Attachment: Internal Network 'trunk', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none
+NIC 2:                       MAC: 080027DB4FD8, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none

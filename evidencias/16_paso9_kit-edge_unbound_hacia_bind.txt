@@ -1,0 +1,17 @@
+root@kit-edge:~# dig @10.77.20.15 pacientes.salud.movil +short
+10.77.20.11
+
+root@kit-edge:~# dig @10.77.30.1 pacientes.salud.movil A +short
+10.77.20.11
+
+root@kit-edge:~# dig @fd4b:2c91:7e08:30::1 biblioteca.salud.movil AAAA +short
+fd4b:2c91:7e08:20::12
+
+root@kit-edge:~# dig @127.0.0.1 pacientes.salud.movil +short +time=2 +tries=1
+;; communications error to 127.0.0.1#53: connection refused
+
+; <<>> DiG 9.18.49-1~deb12u3-Debian <<>> @127.0.0.1 pacientes.salud.movil +short +time=2 +tries=1
+; (1 server found)
+;; global options: +cmd
+;; no servers could be reached
+

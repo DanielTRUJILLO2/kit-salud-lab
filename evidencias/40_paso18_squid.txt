@@ -1,0 +1,19 @@
+root@kit-edge:~# apt-get install -y -q squid | tail -n 1
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+
+root@kit-edge:~# squid -v | head -n1; squid -v | tr ' ' '\n' | grep -E 'enable-(storeio|removal-policies)'
+Squid Cache: Version 5.7
+'--enable-storeio=ufs,aufs,diskd,rock'
+'--enable-removal-policies=lru,heap'
+
+root@kit-edge:~# squid -k parse 2>&1 | grep -iE "error|warn|fatal" || echo "squid -k parse: sin errores"
+squid -k parse: sin errores
+
+root@kit-edge:~# systemctl restart squid; systemctl is-active squid; systemctl is-enabled squid
+active
+enabled
+
+root@kit-edge:~# ss -lnt | grep -E ':312[89] '
+LISTEN 0      256                         *:3129            *:*          
+LISTEN 0      256                         *:3128            *:*          
+

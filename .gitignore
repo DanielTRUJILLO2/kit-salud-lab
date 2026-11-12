@@ -1,0 +1,11 @@
+# Dependencias y temporales
+node_modules/
+~$*
+NUL
+*.tmp
+
+# Material de otros semestres (no forma parte de este repositorio)
+repo_semestre_pasado/
+
+# Versión anterior del informe (reemplazada por Informe_Laboratorio_T04_con_capturas.docx)
+Informe_Laboratorio_T04_Infraestructura_II.docx

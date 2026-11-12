@@ -1,0 +1,38 @@
+root@kit-edge:~# tail -n 9 /etc/dnsmasq.d/kit.conf
+
+# DHCPv6 sin estado: solo información (DNS y dominio); las direcciones las da SLAAC por radvd
+dhcp-range=set:v10_6,::,constructor:eth0.10,static
+dhcp-range=set:v30_6,::,constructor:eth0.30,static
+dhcp-range=set:v99_6,::,constructor:eth0.99,static
+dhcp-option=tag:v10_6,option6:dns-server,[fd4b:2c91:7e08:10::1]
+dhcp-option=tag:v30_6,option6:dns-server,[fd4b:2c91:7e08:30::1]
+dhcp-option=tag:v99_6,option6:dns-server,[fd4b:2c91:7e08:99::1]
+dhcp-option=option6:domain-search,salud.movil
+
+root@kit-edge:~# dnsmasq --test
+dnsmasq: syntax check OK.
+
+root@kit-edge:~# grep -n "AdvOtherConfigFlag\|MaxRtrAdvInterval" /etc/radvd.conf
+4:    AdvOtherConfigFlag on;
+5:    MaxRtrAdvInterval 300;
+15:    AdvOtherConfigFlag on;
+16:    MaxRtrAdvInterval 300;
+26:    AdvOtherConfigFlag on;
+27:    MaxRtrAdvInterval 300;
+
+root@kit-edge:~# radvd --configtest
+[Nov 12 10:45:02] radvd (2189): warning: AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): warning: (/etc/radvd.conf:9) AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): warning: AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): warning: (/etc/radvd.conf:20) AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): warning: AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): warning: (/etc/radvd.conf:31) AdvRDNSSLifetime <= 2*MaxRtrAdvInterval would allow stale DNS servers to be deleted faster
+[Nov 12 10:45:02] radvd (2189): config file, /etc/radvd.conf, syntax ok
+
+root@kit-edge:~# systemctl restart dnsmasq radvd; systemctl is-active dnsmasq radvd
+active
+active
+
+root@kit-edge:~# ss -lnu | grep ':547 '
+UNCONN 0      0                        [::]:547          [::]:*          
+

@@ -1,0 +1,7 @@
+options {
+    directory "/var/cache/bind";
+    listen-on { 10.77.20.15; };
+    listen-on-v6 { fd4b:2c91:7e08:20::15; };
+    recursion no;
+    allow-query { 10.77.0.0/16; fd4b:2c91:7e08::/48; };
+};

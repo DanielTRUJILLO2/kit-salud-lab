@@ -1,0 +1,22 @@
+root@kit-edge:~# date; hostname -f; cat /etc/debian_version; uname -r
+Wed Nov 11 22:47:00 -05 2026
+kit-edge.salud.movil
+12.15
+6.1.0-54-amd64
+
+root@kit-edge:~# ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp0s3           UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fee6:98f3/64 fe80::a00:27ff:fee6:98f3/64 
+
+root@kit-edge:~# free -m; df -h /
+               total        used        free      shared  buff/cache   available
+Mem:             960         186         802           0          82         773
+Swap:            974           0         974
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda1       6.9G  1.7G  4.8G  27% /
+
+root@kit-edge:~# id danny; sudo -l -U danny | tail -n 2
+uid=1000(danny) gid=1000(danny) groups=1000(danny),27(sudo),100(users)
+    (ALL : ALL) ALL
+    (ALL) NOPASSWD: ALL
+

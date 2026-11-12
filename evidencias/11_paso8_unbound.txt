@@ -1,0 +1,65 @@
+root@kit-edge:~# apt-get install -y -q unbound | tail -n 2
+Processing triggers for man-db (2.11.2-2) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+
+root@kit-edge:~# cat /etc/unbound/unbound.conf.d/kit.conf
+server:
+    ip-freebind: yes
+    interface: 10.77.10.1
+    interface: 10.77.20.1
+    interface: 10.77.30.1
+    interface: 10.77.99.1
+    interface: fd4b:2c91:7e08:10::1
+    interface: fd4b:2c91:7e08:20::1
+    interface: fd4b:2c91:7e08:30::1
+    interface: fd4b:2c91:7e08:99::1
+    access-control: 127.0.0.0/8 allow
+    access-control: 10.77.0.0/16 allow
+    access-control: fd4b:2c91:7e08::/48 allow
+    prefetch: yes
+    serve-expired: yes
+    serve-expired-ttl: 86400
+    private-domain: "salud.movil."
+    domain-insecure: "salud.movil."
+
+forward-zone:
+    name: "salud.movil."
+    forward-addr: 10.77.20.15
+
+root@kit-edge:~# unbound-checkconf
+unbound-checkconf: no errors in /etc/unbound/unbound.conf
+
+root@kit-edge:~# systemctl restart unbound
+
+root@kit-edge:~# systemctl status unbound --no-pager | head -n 12
+● unbound.service - Unbound DNS server
+     Loaded: loaded (/lib/systemd/system/unbound.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-11-11 22:52:09 -05; 35ms ago
+       Docs: man:unbound(8)
+    Process: 1721 ExecStartPre=/usr/libexec/unbound-helper chroot_setup (code=exited, status=0/SUCCESS)
+    Process: 1723 ExecStartPre=/usr/libexec/unbound-helper root_trust_anchor_update (code=exited, status=0/SUCCESS)
+   Main PID: 1725 (unbound)
+      Tasks: 1 (limit: 1090)
+     Memory: 8.5M
+        CPU: 142ms
+     CGroup: /system.slice/unbound.service
+             └─1725 /usr/sbin/unbound -d -p
+
+root@kit-edge:~# ss -lntu | grep ':53'
+udp   UNCONN 0      0                  10.77.99.1:53        0.0.0.0:*          
+udp   UNCONN 0      0                  10.77.30.1:53        0.0.0.0:*          
+udp   UNCONN 0      0                  10.77.20.1:53        0.0.0.0:*          
+udp   UNCONN 0      0                  10.77.10.1:53        0.0.0.0:*          
+udp   UNCONN 0      0      [fd4b:2c91:7e08:10::1]:53           [::]:*          
+udp   UNCONN 0      0      [fd4b:2c91:7e08:20::1]:53           [::]:*          
+udp   UNCONN 0      0      [fd4b:2c91:7e08:30::1]:53           [::]:*          
+udp   UNCONN 0      0      [fd4b:2c91:7e08:99::1]:53           [::]:*          
+tcp   LISTEN 0      256                10.77.20.1:53        0.0.0.0:*          
+tcp   LISTEN 0      256                10.77.30.1:53        0.0.0.0:*          
+tcp   LISTEN 0      256                10.77.99.1:53        0.0.0.0:*          
+tcp   LISTEN 0      256                10.77.10.1:53        0.0.0.0:*          
+tcp   LISTEN 0      256    [fd4b:2c91:7e08:30::1]:53           [::]:*          
+tcp   LISTEN 0      256    [fd4b:2c91:7e08:99::1]:53           [::]:*          
+tcp   LISTEN 0      256    [fd4b:2c91:7e08:20::1]:53           [::]:*          
+tcp   LISTEN 0      256    [fd4b:2c91:7e08:10::1]:53           [::]:*          
+

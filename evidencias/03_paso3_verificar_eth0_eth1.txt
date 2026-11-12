@@ -1,0 +1,13 @@
+root@kit-edge:~# date
+Wed Nov 11 22:48:13 -05 2026
+
+root@kit-edge:~# ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             fe80::a00:27ff:fee6:98f3/64 
+eth1             UP             10.0.3.15/24 fd17:625c:f037:3:a00:27ff:fedb:4fd8/64 fe80::a00:27ff:fedb:4fd8/64 
+
+root@kit-edge:~# lsmod | grep 8021q
+8021q                  40960  0
+garp                   16384  1 8021q
+mrp                    20480  1 8021q
+

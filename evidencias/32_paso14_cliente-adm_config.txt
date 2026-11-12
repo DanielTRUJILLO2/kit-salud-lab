@@ -1,0 +1,33 @@
+root@cliente-adm:~# hostname
+cliente-adm
+
+root@cliente-adm:~# systemd-machine-id-setup
+Initializing machine ID from random generator.
+
+root@cliente-adm:~# hostnamectl --static; grep 127.0.1.1 /etc/hosts; cat /etc/machine-id
+cliente-adm
+127.0.1.1	cliente-adm.salud.movil	cliente-adm
+e594e266001244fd94fe814b48db7adf
+
+root@cliente-adm:~# cat /etc/network/interfaces
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet manual
+    up ip link set eth0 up
+
+auto eth0.99
+iface eth0.99 inet dhcp
+iface eth0.99 inet6 auto
+
+auto eth1
+iface eth1 inet static
+    address 10.0.3.15/24
+
+root@cliente-adm:~# cat /etc/sysctl.d/99-lab.conf
+net.ipv6.conf.all.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.default.accept_ra_rt_info_max_plen = 48
+net.ipv6.conf.eth1.accept_ra = 0
+net.ipv6.conf.eth1.autoconf = 0
+

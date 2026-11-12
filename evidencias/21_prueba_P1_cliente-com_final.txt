@@ -1,0 +1,49 @@
+root@cliente-com:~# date; hostname
+Wed Nov 11 22:54:58 -05 2026
+cliente-com
+
+root@cliente-com:~# ip -br a
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             fe80::a00:27ff:fe55:fba2/64 
+eth1             UP             10.0.3.15/24 fe80::a00:27ff:fe09:7d5c/64 
+eth0.30@eth0     UP             10.77.30.134/24 fd4b:2c91:7e08:30:a00:27ff:fe55:fba2/64 fe80::a00:27ff:fe55:fba2/64 
+
+root@cliente-com:~# ip -4 route
+default via 10.77.30.1 dev eth0.30 
+10.0.3.0/24 dev eth1 proto kernel scope link src 10.0.3.15 
+10.77.30.0/24 dev eth0.30 proto kernel scope link src 10.77.30.134 
+169.254.0.0/16 dev eth0.30 scope link metric 1000 
+
+root@cliente-com:~# ip -6 route
+fd4b:2c91:7e08:30::/64 dev eth0.30 proto kernel metric 256 expires 86396sec pref medium
+fd4b:2c91:7e08::/48 via fe80::a00:27ff:fee6:98f3 dev eth0.30 proto ra metric 1024 expires 1796sec pref medium
+fe80::/64 dev eth0 proto kernel metric 256 pref medium
+fe80::/64 dev eth0.30 proto kernel metric 256 pref medium
+fe80::/64 dev eth1 proto kernel metric 256 pref medium
+
+root@cliente-com:~# cat /etc/resolv.conf
+domain salud.movil
+search salud.movil
+nameserver 10.77.30.1
+
+root@cliente-com:~# ping -c2 10.77.30.1
+PING 10.77.30.1 (10.77.30.1) 56(84) bytes of data.
+64 bytes from 10.77.30.1: icmp_seq=1 ttl=64 time=1.17 ms
+64 bytes from 10.77.30.1: icmp_seq=2 ttl=64 time=0.800 ms
+
+--- 10.77.30.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.800/0.985/1.171/0.185 ms
+
+root@cliente-com:~# ping -6 -c2 fd4b:2c91:7e08:30::1
+PING fd4b:2c91:7e08:30::1(fd4b:2c91:7e08:30::1) 56 data bytes
+64 bytes from fd4b:2c91:7e08:30::1: icmp_seq=1 ttl=64 time=1.21 ms
+64 bytes from fd4b:2c91:7e08:30::1: icmp_seq=2 ttl=64 time=1.84 ms
+
+--- fd4b:2c91:7e08:30::1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1002ms
+rtt min/avg/max/mdev = 1.208/1.524/1.840/0.316 ms
+
+root@cliente-com:~# sysctl net.ipv6.conf.eth0/30.accept_ra_rt_info_max_plen
+net.ipv6.conf.eth0/30.accept_ra_rt_info_max_plen = 48
+
