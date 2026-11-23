@@ -18,8 +18,8 @@
       "id": "videos-salud",
       "categoria": "salud",
       "titulo": "Videos de salud",
-      "descripcion": "Lavado de manos, cuidado de los dientes y agua segura",
-      "url": "http://documentos.salud.movil/salud/#videos",
+      "descripcion": "Lavado de manos, vacunas y lactancia",
+      "url": "http://videos.salud.movil/",
       "icono": "video",
       "palabras": ["video", "lavado de manos", "manos", "vacunas", "vacunación", "lactancia", "bebé", "higiene", "prevención"]
     },
@@ -72,8 +72,8 @@
       "id": "videos-ocio",
       "categoria": "ocio",
       "titulo": "Videos y cuentos",
-      "descripcion": "Cuentos y fábulas en video para toda la familia",
-      "url": "http://documentos.salud.movil/ocio/#videos",
+      "descripcion": "Animaciones y fábulas para toda la familia",
+      "url": "http://videos.salud.movil/",
       "icono": "video",
       "palabras": ["video", "cuento", "cuentos", "animación", "fábula", "familia", "niños", "entretenimiento", "dibujos"]
     },
