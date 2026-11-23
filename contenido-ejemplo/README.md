@@ -14,7 +14,7 @@ Las guías de salud son un borrador: deben ser revisadas por el equipo de salud 
 | `videos/salud/*.mp4` (3) | `contenido/videos/salud/` | Jellyfin `http://videos.salud.movil/` |
 | `videos/comunidad/*.mp4` (2) | `contenido/videos/comunidad/` | Jellyfin |
 
-Cada carpeta de `documentos/<categoria>/` trae un `index.html`: Caddy lo muestra en lugar del listado simple, con tarjetas, buscador y (en salud y ocio) reproductor de video. La carpeta `videos/` de cada una es una copia de los videos para verlos sin Jellyfin.
+Cada carpeta de `documentos/<categoria>/` trae un `index.html` y una carpeta `recursos/` (tipografía y miniaturas de cada PDF). Caddy muestra ese `index.html` en lugar del listado simple: portada con colores propios, reproductor de video con lista (salud y ocio), tarjetas con miniatura de cada guía, buscador y botones Leer y Descargar. Hay que subir la carpeta `recursos/` junto con el `index.html`. La carpeta `videos/` de cada una es una copia de los videos para verlos sin Jellyfin.
 
 Totales: 19 guías PDF (7 salud, 6 educación, 6 ocio), 1 sitio interactivo y 5 videos.
 
