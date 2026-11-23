@@ -182,3 +182,49 @@ textarea { border-radius: 22px; resize: vertical; }
 .punto.amarillo { background: #e0a100; }
 .punto.rojo { background: var(--rojo); }
 .punto.desconocido { background: var(--lavanda); }
+
+/* ---------------------------------------------------------------------------
+   Portal por categorías con búsqueda local (actividad 5, Infraestructura II).
+   Todo lo de abajo es nuevo; lo anterior no se cambió.
+   --------------------------------------------------------------------------- */
+[hidden] { display: none !important; }
+
+/* El menú necesita más ancho que las demás páginas cuando la pantalla lo permite */
+@media (min-width: 600px) { body.inicio { --ancho: 44rem; } }
+@media (min-width: 900px) { body.inicio { --ancho: 54rem; } }
+
+.nota.legible { font-size: 1rem; }
+
+/* Buscador: campo y botón uno debajo del otro; lado a lado desde 600 px */
+.buscador { display: grid; gap: .6rem; margin: 1.2rem 0 .4rem; }
+.buscador label { margin: 0; }
+.buscador input { margin: 0; min-height: 3rem; }
+.buscador button { margin: 0; width: 100%; min-width: 0; min-height: 3rem; font-size: 1rem; }
+@media (min-width: 600px) {
+  .buscador { grid-template-columns: 1fr auto; align-items: center; }
+  .buscador label { grid-column: 1 / -1; }
+  .buscador button { width: auto; }
+}
+
+/* Botones de categoría */
+/* En 360 px no caben los 4 botones en una fila: pasan a una segunda fila para que ninguno quede escondido */
+.categorias { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 .2rem; padding: .2rem .1rem .5rem; }
+.categorias button {
+  flex: none;
+  margin: 0;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .4rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.categorias button[aria-pressed="true"] { color: var(--blanco); background: var(--tinta); }
+
+/* Cada categoría: título con una línea de color; sin la línea de tiempo del menú de 3 botones */
+.categoria h2 { padding-bottom: .45rem; border-bottom: 2px solid var(--lavanda); }
+.categoria > .nota { margin-top: 0; }
+.servicios.lista-cat li:not(:last-child)::before { display: none; }
+.lista-cat .desc { font-size: 1rem; }
+@media (min-width: 900px) {
+  .lista-cat { grid-template-columns: repeat(2, 1fr); }
+}
