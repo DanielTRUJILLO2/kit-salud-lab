@@ -58,20 +58,17 @@ server {
 	}
 }
 
-# Videos (Jellyfin, solo en 127.0.0.1:8096). Responde cuando Jellyfin esté instalado
+# Videos. Mientras Jellyfin no esté instalado (necesita Internet), nginx sirve los
+# MP4 de /srv/medios/videos directamente, con listado por carpeta (salud,
+# comunidad) y por rangos de bytes, así el celular los reproduce y adelanta sin
+# descargarlos completos. Con Jellyfin, esta sección pasa a ser un proxy_pass a
+# 127.0.0.1:8096.
 server {
 	listen 10.20.0.162:80;
 	server_name videos.salud.movil;
-	location / {
-		proxy_pass http://127.0.0.1:8096;
-		proxy_set_header Host $host;
-		proxy_set_header X-Forwarded-For $remote_addr;
-		proxy_set_header X-Forwarded-Proto $scheme;
-		proxy_intercept_errors on;
-		error_page 502 503 504 = @sin_videos;
-	}
-	location @sin_videos {
-		default_type text/html;
-		return 503 '<!doctype html><meta charset="utf-8"><title>Videos</title><p>Los videos todavía no están disponibles. <a href="http://portal.salud.movil/">Volver al menú</a></p>';
-	}
+	root /srv/medios/videos;
+	charset utf-8;
+	autoindex on;
+	location ~ /\. { deny all; }
+	location ~* \.(mp4|webm|mp3|m4a)$ { expires 1d; add_header Accept-Ranges bytes; }
 }
