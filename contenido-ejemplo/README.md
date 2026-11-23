@@ -7,12 +7,16 @@ Las guías de salud son un borrador: deben ser revisadas por el equipo de salud 
 
 | Archivo | Va en el kit | Lo muestra |
 |---|---|---|
-| `documentos/salud/*.pdf` (3) | `contenido/documentos/salud/` | `http://documentos.salud.movil/salud/` |
-| `documentos/educacion/*.pdf` (2) | `contenido/documentos/educacion/` | `http://documentos.salud.movil/educacion/` |
-| `documentos/educacion/sitio-ciclo-del-agua/index.html` | `contenido/documentos/educacion/ciclo-del-agua/` | sitio web de ejemplo |
-| `documentos/ocio/*.pdf` (2) | `contenido/documentos/ocio/` | `http://documentos.salud.movil/ocio/` |
-| `videos/salud/lavado-de-manos.mp4` | `contenido/videos/salud/` | Jellyfin `http://videos.salud.movil/` |
-| `videos/comunidad/cuento-la-tortuga-y-la-liebre.mp4` | `contenido/videos/comunidad/` | Jellyfin |
+| `documentos/salud/` (7 PDF, `index.html`, `videos/`) | `contenido/documentos/salud/` | `http://documentos.salud.movil/salud/` |
+| `documentos/educacion/` (6 PDF, `index.html`) | `contenido/documentos/educacion/` | `http://documentos.salud.movil/educacion/` |
+| `documentos/educacion/sitio-ciclo-del-agua/index.html` | `contenido/documentos/educacion/sitio-ciclo-del-agua/` | sitio web de ejemplo |
+| `documentos/ocio/` (6 PDF, `index.html`, `videos/`) | `contenido/documentos/ocio/` | `http://documentos.salud.movil/ocio/` |
+| `videos/salud/*.mp4` (3) | `contenido/videos/salud/` | Jellyfin `http://videos.salud.movil/` |
+| `videos/comunidad/*.mp4` (2) | `contenido/videos/comunidad/` | Jellyfin |
+
+Cada carpeta de `documentos/<categoria>/` trae un `index.html`: Caddy lo muestra en lugar del listado simple, con tarjetas, buscador y (en salud y ocio) reproductor de video. La carpeta `videos/` de cada una es una copia de los videos para verlos sin Jellyfin.
+
+Totales: 19 guías PDF (7 salud, 6 educación, 6 ocio), 1 sitio interactivo y 5 videos.
 
 ## Cómo subirlo
 
