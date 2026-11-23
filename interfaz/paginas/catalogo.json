@@ -9,6 +9,11 @@
       "id": "educacion",
       "nombre": "Educación",
       "descripcion": "Aprender a cualquier edad"
+    },
+    {
+      "id": "ocio",
+      "nombre": "Ocio",
+      "descripcion": "Videos y cuentos para disfrutar"
     }
   ],
   "contenidos": [
@@ -39,8 +44,8 @@
       "id": "videos-salud",
       "categoria": "salud",
       "titulo": "Videos de salud",
-      "descripcion": "Lavado de manos, vacunas y lactancia",
-      "url": "http://videos.salud.movil/",
+      "descripcion": "Lavado de manos, agua segura y cuidado de los dientes",
+      "url": "http://videos.salud.movil/salud/",
       "icono": "video",
       "palabras": [
         "video",
@@ -51,26 +56,37 @@
         "lactancia",
         "bebé",
         "higiene",
-        "prevención"
+        "prevención",
+        "agua segura",
+        "dientes",
+        "cepillado"
       ]
     },
     {
-      "id": "prerregistro",
+      "id": "guias-salud",
       "categoria": "salud",
-      "titulo": "Prerregistro para la consulta",
-      "descripcion": "Llene sus datos mientras espera",
-      "url": "https://registro.salud.movil/",
-      "icono": "formulario",
+      "titulo": "Guías de salud",
+      "descripcion": "Documentos para leer y descargar",
+      "url": "http://documentos.salud.movil/salud/",
+      "icono": "documento",
       "palabras": [
-        "registro",
-        "formulario",
-        "consulta",
-        "cita",
-        "datos",
-        "turno",
-        "paciente",
-        "atención",
-        "ficha"
+        "guía",
+        "documento",
+        "pdf",
+        "salud",
+        "descargar",
+        "leer",
+        "cartilla",
+        "folleto",
+        "primeros auxilios",
+        "alimentación",
+        "comida",
+        "agua segura",
+        "dientes",
+        "dengue",
+        "zancudo",
+        "señales de alarma",
+        "lavado de manos"
       ]
     },
     {
@@ -112,6 +128,88 @@
         "interactivo",
         "electricidad",
         "phet"
+      ]
+    },
+    {
+      "id": "documentos-educativos",
+      "categoria": "educacion",
+      "titulo": "Documentos educativos",
+      "descripcion": "Material para leer y descargar",
+      "url": "http://documentos.salud.movil/educacion/",
+      "icono": "documento",
+      "palabras": [
+        "educación",
+        "documento",
+        "pdf",
+        "material",
+        "lectura",
+        "estudiar",
+        "clase",
+        "libro",
+        "guía",
+        "multiplicar",
+        "tablas",
+        "fracciones",
+        "sumas",
+        "restas",
+        "matemáticas",
+        "planta",
+        "sistema solar",
+        "planetas",
+        "ciclo del agua",
+        "ciencias"
+      ]
+    },
+    {
+      "id": "videos-ocio",
+      "categoria": "ocio",
+      "titulo": "Videos y cuentos",
+      "descripcion": "Cuentos: la tortuga y la liebre, el león y el ratón",
+      "url": "http://videos.salud.movil/comunidad/",
+      "icono": "video",
+      "palabras": [
+        "video",
+        "cuento",
+        "cuentos",
+        "animación",
+        "fábula",
+        "familia",
+        "niños",
+        "entretenimiento",
+        "dibujos",
+        "tortuga",
+        "liebre",
+        "león",
+        "ratón"
+      ]
+    },
+    {
+      "id": "documentos-ocio",
+      "categoria": "ocio",
+      "titulo": "Documentos de ocio",
+      "descripcion": "Cuentos y lecturas",
+      "url": "http://documentos.salud.movil/ocio/",
+      "icono": "cuento",
+      "palabras": [
+        "cuento",
+        "lectura",
+        "leer",
+        "libro",
+        "historia",
+        "pdf",
+        "documento",
+        "ocio",
+        "entretenimiento",
+        "barco de papel",
+        "manualidades",
+        "sopa de letras",
+        "trabalenguas",
+        "refranes",
+        "juegos en familia",
+        "tortuga",
+        "liebre",
+        "león",
+        "ratón"
       ]
     }
   ]

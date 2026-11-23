@@ -23,6 +23,7 @@
 <button type="button" data-filtro="todo" aria-pressed="true">Todo</button>
 <button type="button" data-filtro="salud" aria-pressed="false">Salud</button>
 <button type="button" data-filtro="educacion" aria-pressed="false">Educación</button>
+<button type="button" data-filtro="ocio" aria-pressed="false">Ocio</button>
 </div>
 <section class="categoria" id="seccion-salud" aria-labelledby="t-salud">
 <h2 id="t-salud">Salud</h2>
@@ -31,11 +32,10 @@
 <li data-categoria="salud" data-id="enciclopedia-medica">
 <a href="http://biblioteca.salud.movil/content/wikipedia_es_medicine_maxi_2026-07/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5c2.8-1 5.6-.8 8.5 1v13c-2.9-1.8-5.7-2-8.5-1z"/><path d="M20.5 5.5c-2.8-1-5.6-.8-8.5 1v13c2.9-1.8 5.7-2 8.5-1z"/></svg></span><span class="texto"><strong>Enciclopedia médica</strong><span class="desc">Enfermedades, síntomas y cuidados</span></span></a></li>
 <li data-categoria="salud" data-id="videos-salud">
-<a href="http://videos.salud.movil/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></span><span class="texto"><strong>Videos de salud</strong><span class="desc">Lavado de manos, vacunas y lactancia</span></span></a></li>
-<li data-categoria="salud" data-id="prerregistro">
-<a href="https://registro.salud.movil/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg></span><span class="texto"><strong>Prerregistro para la consulta</strong><span class="desc">Llene sus datos mientras espera</span></span></a></li>
+<a href="http://videos.salud.movil/salud/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></span><span class="texto"><strong>Videos de salud</strong><span class="desc">Lavado de manos, agua segura y cuidado de los dientes</span></span></a></li>
+<li data-categoria="salud" data-id="guias-salud">
+<a href="http://documentos.salud.movil/salud/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4 4v14h-11.5z"/><path d="M14 3v4h4"/><path d="M9.5 12.5h5M9.5 16h5"/></svg></span><span class="texto"><strong>Guías de salud</strong><span class="desc">Documentos para leer y descargar</span></span></a></li>
 </ul>
-<p class="nota legible" data-para="videos-salud">Para ver los videos, toque <strong>comunidad</strong> y luego <strong>Iniciar sesión</strong>. No pide contraseña.</p>
 </section>
 <section class="categoria" id="seccion-educacion" aria-labelledby="t-educacion">
 <h2 id="t-educacion">Educación</h2>
@@ -45,6 +45,18 @@
 <a href="http://biblioteca.salud.movil/content/vikidia_es_all_maxi_2026-09/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5.5c2.8-1 5.6-.8 8.5 1v13c-2.9-1.8-5.7-2-8.5-1z"/><path d="M20.5 5.5c-2.8-1-5.6-.8-8.5 1v13c2.9-1.8 5.7-2 8.5-1z"/></svg></span><span class="texto"><strong>Enciclopedia para niños y niñas</strong><span class="desc">Artículos fáciles de leer</span></span></a></li>
 <li data-categoria="educacion" data-id="simulaciones">
 <a href="http://biblioteca.salud.movil/content/phet_es_all_2026-08/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5"/><path d="M10.5 3v6L5 19a1.5 1.5 0 0 0 1.3 2.2h11.4A1.5 1.5 0 0 0 19 19l-5.5-10V3"/><path d="M8 15h8"/></svg></span><span class="texto"><strong>Simulaciones de ciencias</strong><span class="desc">Experimentos interactivos de física, química y matemáticas</span></span></a></li>
+<li data-categoria="educacion" data-id="documentos-educativos">
+<a href="http://documentos.salud.movil/educacion/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4 4v14h-11.5z"/><path d="M14 3v4h4"/><path d="M9.5 12.5h5M9.5 16h5"/></svg></span><span class="texto"><strong>Documentos educativos</strong><span class="desc">Material para leer y descargar</span></span></a></li>
+</ul>
+</section>
+<section class="categoria" id="seccion-ocio" aria-labelledby="t-ocio">
+<h2 id="t-ocio">Ocio</h2>
+<p class="nota legible">Videos y cuentos para disfrutar</p>
+<ul class="servicios lista-cat">
+<li data-categoria="ocio" data-id="videos-ocio">
+<a href="http://videos.salud.movil/comunidad/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg></span><span class="texto"><strong>Videos y cuentos</strong><span class="desc">Cuentos: la tortuga y la liebre, el león y el ratón</span></span></a></li>
+<li data-categoria="ocio" data-id="documentos-ocio">
+<a href="http://documentos.salud.movil/ocio/"><span class="icono"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M12 7l.9 1.8 2 .3-1.4 1.4.3 2-1.8-.95-1.8.95.3-2L9.1 9.1l2-.3z"/></svg></span><span class="texto"><strong>Documentos de ocio</strong><span class="desc">Cuentos y lecturas</span></span></a></li>
 </ul>
 </section>
 <p class="hoja vacio" id="sin-resultados" hidden>No encontramos eso en el kit. Pruebe con otra palabra o busque en la biblioteca.</p>
@@ -54,7 +66,6 @@
 <p class="estado-aviso" id="estado-aviso" hidden>Avise al personal de la brigada.</p>
 </details>
 <p class="nota">Para volver a este menú, abra <a href="http://portal.salud.movil/">portal.salud.movil</a>.</p>
-<p class="nota">El prerregistro usa una conexión segura con el certificado del kit. Si el teléfono muestra una advertencia, en <a href="http://ca.salud.movil/">ca.salud.movil</a> están los pasos para instalarlo.</p>
 </div>
 </main>
 <script src="/estado.js" defer></script>
