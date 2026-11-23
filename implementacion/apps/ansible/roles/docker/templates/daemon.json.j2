@@ -1,0 +1,11 @@
+{
+{% if not docker_iptables %}
+  "iptables": false,
+  "ip6tables": false,
+{% endif %}
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "{{ docker_log_max_size }}",
+    "max-file": "{{ docker_log_max_file }}"
+  }
+}

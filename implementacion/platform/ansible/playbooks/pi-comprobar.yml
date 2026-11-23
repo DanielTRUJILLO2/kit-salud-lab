@@ -1,0 +1,68 @@
+---
+# Comprobaciones antes de desplegar en la Raspberry Pi 5 (Infraestructura II).
+# No cambia nada. Se ejecuta primero y después de cualquier cambio de inventario:
+#   ansible-playbook playbooks/pi-comprobar.yml
+- name: Comprobar la Raspberry Pi 5 antes de desplegar
+  hosts: kit
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Sin valores CAMBIAR_ en el inventario
+      ansible.builtin.assert:
+        that:
+          - "'CAMBIAR' not in (ansible_host | string)"
+          - "'CAMBIAR' not in (wan.mac | default('') | string)"
+        fail_msg: "Faltan valores en hosts.yml o host_vars/kit01.yml (buscar CAMBIAR_)"
+        quiet: true
+
+    - name: Arquitectura ARM64 y Ubuntu 24.04
+      ansible.builtin.assert:
+        that:
+          - ansible_architecture == 'aarch64'
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '24.04'
+        fail_msg: "Se esperaba Ubuntu 24.04 arm64 y hay {{ ansible_distribution }} {{ ansible_distribution_version }} {{ ansible_architecture }}"
+        quiet: true
+
+    - name: Modelo de la placa
+      ansible.builtin.command: cat /proc/device-tree/model
+      register: pi_modelo
+      changed_when: false
+
+    - name: Interfaz del trunk ({{ iface_lan }})
+      ansible.builtin.assert:
+        that: iface_lan in ansible_interfaces
+        fail_msg: "No existe {{ iface_lan }}; interfaces: {{ ansible_interfaces | join(', ') }}"
+        quiet: true
+
+    - name: Adaptador USB de la WAN conectado (MAC {{ wan.mac }})
+      ansible.builtin.shell: ip -br link | grep -qi '{{ wan.mac }}'
+      register: pi_wan_mac
+      changed_when: false
+      failed_when: pi_wan_mac.rc != 0
+
+    - name: Grupo de volúmenes kitvg (fase 1.9)
+      ansible.builtin.command: vgs --noheadings -o vg_name,vg_size,vg_free kitvg
+      register: pi_vg
+      changed_when: false
+
+    - name: Energía y temperatura
+      ansible.builtin.shell: vcgencmd get_throttled; vcgencmd measure_temp
+      register: pi_energia
+      changed_when: false
+      failed_when: false
+
+    - name: Resumen
+      ansible.builtin.debug:
+        msg:
+          - "Placa: {{ pi_modelo.stdout | replace('\u0000', '') }}"
+          - "RAM: {{ ansible_memtotal_mb }} MB (perfil {{ '8 GB' if ansible_memtotal_mb > 6000 else '4 GB' }})"
+          - "Disco: {{ pi_vg.stdout | trim }}"
+          - "{{ pi_energia.stdout_lines | default(['vcgencmd no disponible']) | join(' · ') }}"
+
+    - name: Sin limitación por energía (throttled=0x0)
+      ansible.builtin.assert:
+        that: "'throttled=0x0' in pi_energia.stdout"
+        fail_msg: "La Pi se limita por energía o temperatura ({{ pi_energia.stdout_lines | first | default('') }}): revisar la fuente de 27 W y el disco"
+        quiet: true
+      when: pi_energia.rc == 0

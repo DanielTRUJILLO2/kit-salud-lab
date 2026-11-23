@@ -1,0 +1,42 @@
+---
+- name: Paquetes de Docker con versión fija
+  ansible.builtin.apt:
+    name: "{{ docker_paquetes | dict2items | map(attribute='key') | zip(docker_paquetes.values()) | map('join', '=') | list }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Retener los paquetes para que una actualización general no los cambie
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: "{{ docker_paquetes.keys() | list }}"
+
+# Sin iptables, Docker no necesita br_netfilter. Si se cargara, el tráfico de
+# los bridges (también br-com, la red de la Comunidad) pasaría por las cadenas
+# de nftables y la cadena forward lo descartaría
+- name: br_netfilter sin cargar cuando Docker no usa iptables
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/kitsalud-sin-br-netfilter.conf
+    content: |
+      # {{ ansible_managed }} (rol docker, Infraestructura II)
+      install br_netfilter /bin/false
+    owner: root
+    group: root
+    mode: "0644"
+  when: not docker_iptables
+
+- name: Configuración del demonio (rotación de logs)
+  ansible.builtin.template:
+    src: daemon.json.j2
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar docker
+
+- name: Docker activo al arrancar
+  ansible.builtin.systemd_service:
+    name: docker
+    enabled: true
+    state: started

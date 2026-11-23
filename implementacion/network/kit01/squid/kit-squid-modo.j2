@@ -1,0 +1,33 @@
+#!/bin/bash
+# {{ ansible_managed }} (rol kit01_squid, Infraestructura II)
+# Cambia Squid entre modo con Internet y sin Internet. La fuente es
+# /run/kit-internet/modo, que escribe kit-internet.timer del rol bind9 (con
+# histéresis: dos fallos seguidos pasan a "sin", la primera respuesta vuelve a "con").
+#  - sin: offline_mode on, Squid entrega lo que tiene guardado sin revalidar
+#  - con: offline_mode off y se lanza la precarga
+# Solo reconfigura Squid cuando el modo cambia.
+set -u
+MODO_FUENTE={{ squid_modo_fuente }}
+MODO_CONF={{ squid_modo_conf }}
+
+modo=$(cat "$MODO_FUENTE" 2>/dev/null || echo con)
+case "$modo" in
+  sin) deseado="offline_mode on" ;;
+  *)   modo=con; deseado="offline_mode off" ;;
+esac
+
+actual=$(grep -E '^offline_mode' "$MODO_CONF" 2>/dev/null || true)
+[ "$actual" = "$deseado" ] && exit 0
+
+printf '# Lo escribe kit-squid-modo; no editar a mano\n%s\n' "$deseado" > "$MODO_CONF.tmp"
+chmod 0644 "$MODO_CONF.tmp"
+mv "$MODO_CONF.tmp" "$MODO_CONF"
+
+if systemctl is-active --quiet squid; then
+  squid -k reconfigure
+fi
+logger -t kit-squid-modo "Modo $modo: $deseado"
+
+if [ "$modo" = con ]; then
+  systemctl start --no-block kit-squid-precarga.service
+fi

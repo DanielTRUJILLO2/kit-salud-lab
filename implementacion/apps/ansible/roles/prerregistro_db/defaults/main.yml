@@ -1,0 +1,24 @@
+---
+# PostgreSQL de los prerregistros en la Raspberry Pi 5 (Infraestructura II).
+# En el Mini PC la base vivía en el PostgreSQL de DHIS2 (clinica01); en la Pi
+# DHIS2 es opcional, así que la base tiene su propio contenedor. Mismo esquema
+# y mismos usuarios (apps/clinica01/dhis2/prerregistro.sql).
+prerregistro_db_dir: /srv/prerregistro
+# Imagen oficial multiarquitectura (linux/arm64 comprobado en Docker Hub el 23/11/2026)
+prerregistro_db_imagen: postgres:16.11-bookworm
+prerregistro_db_red: prerregistro
+prerregistro_db_alias: prerregistro-db
+prerregistro_db_contenedor: prerregistro-db-1
+prerregistro_db_memoria: 256m
+prerregistro_db_sql: "{{ role_path }}/../../../clinica01/dhis2/prerregistro.sql"
+
+# Volumen propio para los datos (noatime, nofail), en el VG del disco de 1 TB
+prerregistro_db_lv_vg: kitvg
+prerregistro_db_lv_nombre: bd
+prerregistro_db_lv_tamano: 20g
+prerregistro_db_montaje: /srv/postgres
+
+# Superusuario del contenedor; las contraseñas de formularios y consultas son
+# las de siempre (dhis2.yml)
+prerregistro_db_superusuario: postgres
+prerregistro_db_password: "{{ vault_prerregistro_db_password }}"

@@ -1,0 +1,52 @@
+#!/bin/bash
+# {{ ansible_managed }} (rol kit01_squid, Infraestructura II)
+# Métricas de efectividad de la caché (Tabla 24 de la primera entrega) a partir
+# de access.log (formato nativo de Squid) y de la página de estado de Squid.
+#   kit-squid-informe            todo el log actual
+#   kit-squid-informe 60         solo los últimos 60 minutos
+set -u
+LOG=/var/log/squid/access.log
+DESDE=0
+[ $# -ge 1 ] && DESDE=$(( $(date +%s) - $1 * 60 ))
+
+echo "== Caché de Squid en kit01 ($(date '+%Y-%m-%d %H:%M'))"
+echo "Modo: $(grep -E '^offline_mode' {{ squid_modo_conf }} 2>/dev/null || echo 'sin datos')  (Internet: $(cat {{ squid_modo_fuente }} 2>/dev/null || echo 'sin datos'))"
+echo
+
+if [ -r "$LOG" ]; then
+  awk -v desde="$DESDE" '
+    $1 >= desde {
+      split($4, r, "/"); codigo = r[1]; bytes = $5
+      total++; btotal += bytes
+      if (codigo ~ /TUNNEL/) { tunel++; next }
+      http++; bhttp += bytes
+      if (codigo ~ /HIT/ || codigo ~ /REFRESH_UNMODIFIED/) { hit++; bhit += bytes }
+      if (codigo ~ /OFFLINE|STALE/) { vencida++ }
+      if (codigo ~ /DENIED/) { negada++ }
+    }
+    END {
+      if (total == 0) { print "Sin peticiones en el periodo."; exit }
+      printf "Peticiones totales           %d\n", total
+      printf "  HTTP (cacheables)          %d\n", http
+      printf "  Túneles HTTPS (CONNECT)    %d  (%.1f %% del total, no se pueden guardar)\n", tunel, 100*tunel/total
+      printf "  Negadas por las ACL        %d\n", negada
+      if (http > 0) {
+        printf "Aciertos por petición        %d de %d = %.1f %%\n", hit, http, 100*hit/http
+        printf "Aciertos por byte            %.1f MiB de %.1f MiB = %.1f %%\n", bhit/1048576, bhttp/1048576, (bhttp>0?100*bhit/bhttp:0)
+      }
+      printf "Entregadas sin validar       %d (modo sin Internet o copia vencida)\n", vencida
+    }' "$LOG"
+else
+  echo "No se puede leer $LOG"
+fi
+
+echo
+echo "== Ocupación del disco de la caché"
+df -h {{ squid_cache_raiz }} | tail -n 1
+du -sh {{ squid_cache_dir }} 2>/dev/null
+
+echo
+echo "== Estado interno de Squid (mgr:info)"
+curl -s --max-time 5 "http://{{ servicios_kit01.ipv4 }}:{{ squid_puerto_explicito }}/squid-internal-mgr/info" \
+  | grep -E 'Number of clients|Number of HTTP requests|Hits as % of all requests|Hits as % of bytes|Storage Swap size|Storage Mem size|Mean Object Size|StoreEntries' \
+  || echo "Squid no responde en el puerto explícito"

@@ -1,0 +1,42 @@
+---
+# Proxy local con caché en kit01 (Infraestructura II, primera entrega 7 y
+# Anexo A.2). Los archivos de configuración están en network/kit01/squid/.
+# Las variables que se ajustan por kit (puertos, tamaños, lista de precarga)
+# están en platform/ansible/inventarios/kit/group_vars/all/squid.yml
+kit01_squid_fuente: "{{ role_path }}/../../../kit01/squid"
+
+# Volumen propio para la caché: si se llena o se daña no afecta al sistema, y
+# se puede borrar y recrear. nofail para que kit01 arranque aunque falle
+squid_lv_vg: ubuntu-vg
+squid_lv_nombre: squid
+squid_lv_tamano: 20g
+squid_cache_raiz: /var/spool/squid
+squid_cache_dir: "{{ squid_cache_raiz }}/cache"
+squid_montaje_opciones: defaults,noatime,nofail
+
+# Tamaños (sección 8.2 de la primera entrega, ajustados al i3 con 16 GB y dos VMs)
+squid_cache_mem_mb: 512
+squid_cache_disco_mb: 16384
+squid_objeto_max_mb: 512
+# Tope de memoria del servicio; Squid con 16 GiB de disco usa unos 700 MB
+squid_memoria_max: 1536M
+
+# Los puertos (squid_puerto_explicito, squid_puerto_intercept) y squid_activo
+# están solo en el inventario, porque también los usa el firewall (kit01_firewall)
+# Quién usa el proxy explícito: las VMs
+squid_vms4: ["{{ equipos.clinica01.ipv4 }}", "{{ equipos.comunidad01.ipv4 }}"]
+squid_vms6: ["{{ equipos.clinica01.ipv6 }}", "{{ equipos.comunidad01.ipv6 }}"]
+
+# Modo con y sin Internet
+squid_modo_fuente: /run/kit-internet/modo
+squid_modo_conf: /etc/squid/kitsalud-modo.conf
+
+# Precarga: lista de URL HTTP (una por línea) que se piden cuando hay Internet
+squid_precarga_lista: /etc/kitsalud/squid/precarga.txt
+squid_precarga_urls: []
+squid_precarga_hora: "*-*-* 03:30:00"
+squid_precarga_tiempo: 120
+squid_precarga_limite: 2M
+
+# Días de registros que se conservan
+squid_log_dias: 7

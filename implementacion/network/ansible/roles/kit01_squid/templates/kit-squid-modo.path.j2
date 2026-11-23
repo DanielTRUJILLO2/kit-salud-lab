@@ -1,0 +1,11 @@
+# {{ ansible_managed }} (rol kit01_squid)
+# Cada vez que kit-internet escribe el modo, kit-squid-modo lo revisa
+[Unit]
+Description=Vigila el modo con y sin Internet para Squid
+
+[Path]
+PathChanged={{ squid_modo_fuente }}
+Unit=kit-squid-modo.service
+
+[Install]
+WantedBy=multi-user.target

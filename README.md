@@ -1,24 +1,38 @@
-# Kit móvil de atención primaria en salud: laboratorio virtual de red (T04)
+# Kit móvil de atención primaria en salud · Infraestructura II
 
 Infraestructura II · Proyecto Final 2026-2 · Universidad Icesi
 
-Laboratorio en VirtualBox que reproduce la red del kit móvil diseñada en la primera entrega: cuatro VLAN con kit-edge como router, DHCPv4 y DHCPv6 sin estado, anuncios IPv6 con radvd, DNS con Unbound y BIND9 (`salud.movil`), firewall nftables según la matriz de flujos (Tabla 16), NAT44, NTP con chrony y Squid.
+Repositorio de Infraestructura II del kit móvil de atención primaria: la primera entrega (diseño), el laboratorio virtual T04 y la **entrega final**, en la que el kit se monta sobre una **Raspberry Pi 5 con un disco de 1 TB**, con el switch MikroTik CCR2004 y el punto de acceso TP-Link TL-WA801ND. La plataforma que se despliega es la del proyecto de Plataformas I (repositorios `network`, `platform`, `apps`, `observability` y `docs`).
 
-## Contenido
+## Estructura
 
 | Ruta | Qué hay |
 |---|---|
-| `Informe_Laboratorio_T04_con_capturas.docx` | Informe del laboratorio con 53 evidencias numeradas (capturas de pantalla) |
-| `guia-laboratorio-T04.md` | Guía del laboratorio con las correcciones C1 a C5 (historial en la sección 17) |
-| `guia-laboratorio-T04.original.md` | Guía tal como se recibió, antes de las correcciones |
-| `cambios_informe_primera_entrega.md` | Cambios que hay que llevar al informe de la primera entrega |
+| **`final/`** | **Entrega final**: diagnóstico, especificación de despliegue en la Raspberry Pi, implementación, encargos. Empezar por [`final/README.md`](final/README.md) |
+| **`implementacion/`** | Archivos de configuración, Ansible y pruebas creados o cambiados para la entrega final, con la misma ruta que en los repositorios del kit, y `aplicar.sh` para copiarlos. Ver [`implementacion/README.md`](implementacion/README.md) |
+| **`interfaz/`** | **Espacio para la interfaz del portal** (actividad 5): punto de partida con las páginas actuales y carpeta de capturas. Ver [`interfaz/README.md`](interfaz/README.md) |
+| `evidencias/final/` | Evidencias de la entrega final, por tema (Raspberry Pi, Squid, documentos, portal, pruebas) |
 | `Primera_Entrega_Infraestructura_II_Adri_Daniel_Angy.pdf` | Informe de la primera entrega (diseño de referencia) |
-| `repo/` | Configuraciones finales de cada VM, sin contraseñas (entregable E7) |
-| `lab/` | Scripts que ejecutan cada paso, las pruebas y las capturas |
-| `evidencias/` | Registros de texto de cada paso y prueba, `RESUMEN.md` y `capturas/` |
-| `informe/generar_informe.js` | Generador del informe en Word (`npm install docx` y `node informe/generar_informe.js`) |
+| `cambios_informe_primera_entrega.md` | Cambios a la primera entrega que salieron del laboratorio T04 |
+| `Informe_Laboratorio_T04_con_capturas.docx` | Informe del laboratorio T04 con 53 evidencias |
+| `guia-laboratorio-T04.md` | Guía del laboratorio con las correcciones C1 a C5 (`.original.md`: como se recibió) |
+| `repo/` | Configuraciones finales de cada VM del laboratorio T04, sin contraseñas |
+| `lab/` | Scripts del laboratorio T04 (pasos, pruebas y capturas) |
+| `evidencias/` | Registros y capturas del laboratorio T04 (`RESUMEN.md`, `capturas/`) |
+| `informe/generar_informe.js` | Generador del informe del laboratorio en Word |
 
-## Máquinas virtuales
+## Estado (23/11/2026)
+
+| Tema | Estado |
+|---|---|
+| Primera entrega y laboratorio T04 | ✅ Entregados. T04 aprobó P1, P2, P3, P4, P10, NAT44, NTP, DHCPv6 y Squid explícito en máquinas virtuales |
+| Proxy Squid (intercept, modo sin Internet, precarga, métricas) | 🟡 Implementado y validado fuera del kit; falta aplicarlo en la Pi |
+| Documentos PDF sin conexión | 🟡 Implementado y validado fuera del kit; falta aplicarlo en la Pi |
+| Adaptación a la Raspberry Pi 5 (firewall de un solo equipo, Docker sin iptables, base de prerregistro, Samba sin dominio) | 🟡 Implementado y validado fuera del kit; falta montar la Pi |
+| Portal por categorías con búsqueda | ⬜ Encargado (`interfaz/`) |
+| Purga con cuotas, documento final y sustentación | ⬜ Pendiente |
+
+## Laboratorio virtual T04 (referencia)
 
 | VM | Rol | VLAN | SSH desde Windows |
 |---|---|---|---|
@@ -28,13 +42,8 @@ Laboratorio en VirtualBox que reproduce la red del kit móvil diseñada en la pr
 | cliente-cli | Clínica | 10 | 127.0.0.1:2225 |
 | cliente-adm | Administración | 99 | 127.0.0.1:2226 |
 
-## Estado
-
-- **Aprobado:** P1, P2, P3, P4, P10, registro `FW-DROP-COM`, arranque automático (RD5), matriz de la Tabla 16 desde las VLAN 10, 30 y 99, NTP, DHCPv6 sin estado y Squid explícito.
-- **Pendiente:** portal cautivo (nodogsplash) con la redirección de la comunidad a Squid, NUT y montaje en hardware (Raspberry Pi 5 y Mini PC).
-
 El detalle está en `evidencias/RESUMEN.md` y en el informe.
 
 ## Seguridad
 
-No hay contraseñas en el repositorio. La llave SSH privada y la contraseña de laboratorio están fuera del proyecto. El preseed (`lab/debian_preseed_kit.cfg`) solo tiene marcadores que VirtualBox reemplaza al instalar.
+No hay contraseñas en el repositorio. Las credenciales del kit van en el vault de Ansible (`ansible-vault`), fuera de este repositorio; aquí solo están los nombres de las variables (`implementacion/platform/ansible/vault.example.yml`). La llave SSH privada y la contraseña del laboratorio están fuera del proyecto. El preseed (`lab/debian_preseed_kit.cfg`) solo tiene marcadores que VirtualBox reemplaza al instalar.

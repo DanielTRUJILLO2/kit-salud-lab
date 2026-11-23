@@ -1,0 +1,87 @@
+---
+# kit01 = Raspberry Pi 5 con disco de 1 TB por USB 3 (Infraestructura II,
+# especificación kit-salud-lab-t04/final/05-especificacion-despliegue-raspberry-pi.md).
+# Los valores CAMBIAR_* se llenan antes de desplegar; playbooks/pi-comprobar.yml
+# no deja seguir si queda alguno.
+
+# --- Interfaces ----------------------------------------------------------
+# Puerto Ethernet integrado, trunk hacia sw01 ether1 (ip -br link en la Pi)
+iface_lan: eth0
+# Adaptador USB 3.0 a Gigabit Ethernet: netplan lo reconoce por su MAC y lo
+# llama wan0 (ip -br link, la interfaz enx...)
+iface_wan: wan0
+# WAN del sitio. Por DHCP mientras no se confirme una IP fija con el laboratorio;
+# para fija: dhcp4: false, ipv4, gw4 y dns como en kit01-minipc.yml.anterior
+wan:
+  mac: CAMBIAR_MAC_ADAPTADOR_USB
+  dhcp4: true
+
+# Servicios que antes estaban en clinica01 (.11) y comunidad01 (.12): ahora
+# son direcciones de la Pi en br-srv
+kit01_servicios_locales:
+  - "{{ equipos.clinica01.ipv4 }}"
+  - "{{ equipos.comunidad01.ipv4 }}"
+  - "{{ equipos.clinica01.ipv6 }}"
+  - "{{ equipos.comunidad01.ipv6 }}"
+
+# --- Base ----------------------------------------------------------------
+comun_admin_grupos_extra: []
+# Filtra nftables del kit; sin ufw
+comun_ufw: false
+node_exporter_escucha: 127.0.0.1:9100
+
+# --- Firewall de un solo equipo -------------------------------------------
+kit01_firewall_plantilla: nftables-pi.conf.j2
+kit01_firewall_quitar: quitar-pi.nft
+kit01_firewall_tablas: ["inet filtro", "ip nat_kit"]
+kit01_firewall_restauracion: 300
+# En el primer despliegue no hay sondas; después de monitoreo.yml se puede poner true
+kit01_firewall_sondas: false
+kit01_firewall_comprobaciones: []
+
+# --- Squid (perfil de 4 GB; con 8 GB: 512, 32768 y 40g) --------------------
+squid_lv_vg: kitvg
+squid_lv_tamano: 20g
+squid_cache_mem_mb: 256
+squid_cache_disco_mb: 16384
+squid_memoria_max: 1024M
+# Sin VMs nadie más usa el proxy explícito (solo la propia Pi: apt, precarga)
+squid_vms4: []
+squid_vms6: []
+
+# --- Docker y aplicaciones en el host ------------------------------------
+docker_iptables: false
+# El 443 de .11 y .12 es de Caddy; nginx de monitoreo solo en .10
+grafana_nginx_escucha:
+  - "{{ servicios_kit01.ipv4 }}:443"
+  - "[{{ servicios_kit01.ipv6 }}]:443"
+# Caddy: apps/kit01/caddy (por el nombre del equipo), sin ufw, página de la CA de comunidad01
+caddy_origenes: []
+caddy_puertos: []
+caddy_publica: "{{ role_path }}/../../../comunidad01/caddy/publica"
+ca_nombres: [registro]
+ca_publicar: true
+# Formularios con PostgreSQL local (rol prerregistro_db)
+formularios_compose: "{{ role_path }}/../../../kit01/formularios/compose.yml"
+formularios_db_host: prerregistro-db
+
+# --- Sin Active Directory: sin delegación a Samba AD ----------------------
+dns_delegaciones: []
+
+# --- Monitoreo de un solo equipo ------------------------------------------
+monitoreo_nodos: []
+monitoreo_dns_consultas:
+  - { nombre: "biblioteca.{{ dominio }}", tipo: A, respuesta: "{{ equipos.comunidad01.ipv4 }}" }
+  - { nombre: "biblioteca.{{ dominio }}", tipo: AAAA, respuesta: "{{ equipos.comunidad01.ipv6 }}" }
+monitoreo_web:
+  - { nombre: registro, esquema: https, ruta: /, equipo: comunidad01 }
+  - { nombre: biblioteca, esquema: http, ruta: /, equipo: comunidad01 }
+  - { nombre: videos, esquema: http, ruta: /health, equipo: comunidad01 }
+  - { nombre: documentos, esquema: http, ruta: /, equipo: comunidad01 }
+  - { nombre: ca, esquema: http, ruta: /, equipo: comunidad01 }
+  - { nombre: portal, esquema: http, ruta: /, equipo: kit01, ipv4: "{{ redes.comunidad.gw4 }}", ipv6: "{{ redes.comunidad.gw6 }}" }
+monitoreo_tcp:
+  - { nombre: smb, puerto: 445, equipo: clinica01 }
+  - { nombre: ssh, puerto: 22, equipo: kit01, ipv4: "{{ servicios_kit01.ipv4 }}", ipv6: "{{ servicios_kit01.ipv6 }}" }
+  - { nombre: squid, puerto: 3128, equipo: kit01, ipv4: "{{ servicios_kit01.ipv4 }}", ipv6: "{{ servicios_kit01.ipv6 }}" }
+monitoreo_icmp: [sw01, ap01]

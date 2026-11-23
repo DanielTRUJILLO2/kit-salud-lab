@@ -1,0 +1,98 @@
+# {{ ansible_managed }} (rol kit01_squid, Infraestructura II)
+#
+# Proxy local con caché en kit01 (primera entrega de Infra II, secciones 7.3 a
+# 7.10 y Anexo A.2, probado en el laboratorio T04). Dos entradas:
+#  - explícito en la IP de servicios, para las VMs y para kit01 (apt, precarga)
+#  - intercept en el gateway de la Comunidad, para el HTTP de quien aceptó el
+#    portal; nftables lo redirige (cadena portal_redireccion de inet filtro)
+# El HTTPS nunca pasa por aquí: no se descifra (decisión D6).
+
+visible_hostname kit01.{{ dominio }}
+
+http_port {{ servicios_kit01.ipv4 }}:{{ squid_puerto_explicito }} name=explicito4
+http_port [{{ servicios_kit01.ipv6 }}]:{{ squid_puerto_explicito }} name=explicito6
+http_port {{ redes.comunidad.gw4 }}:{{ squid_puerto_intercept }} intercept name=intercept
+
+# Kit01 resuelve con los DNS del sitio; Squid usa BIND9 del kit, como los
+# clientes, para que el destino que valida coincida con el que ve el cliente
+dns_nameservers {{ servicios_kit01.ipv4 }}
+
+# --- Quién puede usar cada entrada ---------------------------------------
+acl entrada_explicita myportname explicito4 explicito6
+acl entrada_intercept myportname intercept
+acl comunidad src {{ redes.comunidad.ipv4 }}
+{% if (squid_vms4 + squid_vms6) | length > 0 %}
+acl vms src {{ squid_vms4 | join(' ') }} {{ squid_vms6 | join(' ') }}
+{% endif %}
+acl kit01_local src 127.0.0.1/32 ::1 {{ servicios_kit01.ipv4 }} {{ servicios_kit01.ipv6 }}
+
+# Destinos dentro del kit: el proxy no puede servir de atajo para saltarse el
+# firewall entre redes (por ejemplo de comunidad01 hacia clinica01)
+acl destino_interno dst {{ red_kit4 }} {{ ula_kit6 }} 127.0.0.0/8 ::1 169.254.0.0/16 fe80::/10
+acl dominio_kit dstdomain .{{ dominio }}
+
+acl puertos_seguros port 80 443
+acl puerto_tls port 443
+acl metodo_connect method CONNECT
+
+http_access allow kit01_local manager
+http_access deny manager
+http_access deny !puertos_seguros
+http_access deny metodo_connect !puerto_tls
+http_access deny destino_interno
+http_access deny dominio_kit
+http_access allow entrada_intercept comunidad
+{% if (squid_vms4 + squid_vms6) | length > 0 %}
+http_access allow entrada_explicita vms
+{% endif %}
+http_access allow entrada_explicita kit01_local
+http_access deny all
+
+# --- Caché ----------------------------------------------------------------
+# Nada del kit se guarda (los servicios locales no pasan por aquí, pero por si acaso)
+cache deny dominio_kit
+
+cache_mem {{ squid_cache_mem_mb }} MB
+maximum_object_size_in_memory 512 KB
+maximum_object_size {{ squid_objeto_max_mb }} MB
+cache_dir aufs {{ squid_cache_dir }} {{ squid_cache_disco_mb }} 16 256
+cache_replacement_policy heap LFUDA
+memory_replacement_policy heap GDSF
+cache_swap_low 90
+cache_swap_high 95
+
+# Con Internet intermitente se puede entregar una copia vencida hasta 3 días
+# si el origen no exigió revalidar (primera entrega 7.5)
+max_stale 3 days
+
+# Frescura heurística (Tabla 19 de la primera entrega, minutos). Solo actúa si
+# el origen no dice cuánto dura el contenido; no se fuerza nada que el origen prohíba
+refresh_pattern -i \.(deb|udeb)$ 129600 100% 129600
+refresh_pattern -i (/Release|/InRelease|/Packages|/Sources)(\.(gz|xz|bz2))?$ 0 20% 120
+refresh_pattern -i \.(pdf|epub|zip)$ 10080 50% 43200
+refresh_pattern -i \.(png|jpe?g|gif|svg|webp|css|js|woff2?)$ 1440 50% 10080
+refresh_pattern -i (/cgi-bin/|\?) 0 0% 0
+refresh_pattern . 0 20% 4320
+
+# Modo sin Internet: kit-squid-modo escribe aquí "offline_mode on" u "off"
+# según /run/kit-internet/modo (rol bind9, kit-internet.timer)
+include {{ squid_modo_conf }}
+
+# --- Privacidad (primera entrega 7.10) -------------------------------------
+# Via se deja (HTTP lo exige y Squid avisa sin él), pero sin la versión de Squid
+via on
+httpd_suppress_version_string on
+forwarded_for delete
+client_netmask 255.255.255.0
+strip_query_terms on
+
+# --- Registros ------------------------------------------------------------
+access_log daemon:/var/log/squid/access.log squid
+cache_log /var/log/squid/cache.log
+# La rotación la hace logrotate (squid -k rotate), 7 días
+logfile_rotate 0
+coredump_dir {{ squid_cache_raiz }}
+
+# Un solo proceso: aufs no admite varios workers sin un cache_dir por worker
+workers 1
+shutdown_lifetime 5 seconds

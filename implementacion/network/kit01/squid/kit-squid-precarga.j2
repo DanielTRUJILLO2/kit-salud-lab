@@ -1,0 +1,36 @@
+#!/bin/bash
+# {{ ansible_managed }} (rol kit01_squid, Infraestructura II)
+# Precarga deliberada de la caché (primera entrega 7.6, paso 3): pide por el
+# proxy explícito una lista corta de URL HTTP públicas para tenerlas guardadas.
+# Solo corre con Internet. Las URL HTTPS se saltan: Squid no las guarda.
+set -u
+LISTA={{ squid_precarga_lista }}
+PROXY=http://{{ servicios_kit01.ipv4 }}:{{ squid_puerto_explicito }}
+
+if [ "$(cat {{ squid_modo_fuente }} 2>/dev/null || echo con)" != con ]; then
+  logger -t kit-squid-precarga "Sin Internet: la precarga queda para cuando vuelva"
+  exit 0
+fi
+
+total=0; guardadas=0; saltadas=0; fallidas=0
+while read -r url; do
+  url=${url%%#*}; url=${url//[[:space:]]/}
+  [ -z "$url" ] && continue
+  total=$((total + 1))
+  case "$url" in
+    http://*) ;;
+    *) saltadas=$((saltadas + 1)); logger -t kit-squid-precarga "Saltada (no es HTTP): $url"; continue ;;
+  esac
+  # Squid 6 informa en Cache-Status (RFC 9211): "kit01.salud.movil;hit" o ";fwd=miss"
+  cache=$(curl -s -o /dev/null -D - --max-time {{ squid_precarga_tiempo }} --limit-rate {{ squid_precarga_limite }} -x "$PROXY" "$url" \
+          | tr -d '\r' | awk -F': ' 'tolower($1)=="cache-status" && $2 ~ /^kit01/ {print $2; exit}')
+  if [ -n "$cache" ]; then
+    guardadas=$((guardadas + 1))
+    logger -t kit-squid-precarga "$cache  $url"
+  else
+    fallidas=$((fallidas + 1))
+    logger -t kit-squid-precarga "Falló: $url"
+  fi
+done < <(cat "$LISTA" 2>/dev/null)
+
+logger -t kit-squid-precarga "Fin: $total URL, $guardadas pedidas por Squid, $saltadas saltadas, $fallidas fallidas"

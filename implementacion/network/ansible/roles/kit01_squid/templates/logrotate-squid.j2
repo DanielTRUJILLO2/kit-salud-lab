@@ -1,0 +1,15 @@
+# {{ ansible_managed }} (rol kit01_squid)
+# Registros del proxy: diarios, {{ squid_log_dias }} días (primera entrega 7.10)
+/var/log/squid/*.log {
+	daily
+	rotate {{ squid_log_dias }}
+	compress
+	delaycompress
+	missingok
+	notifempty
+	nocreate
+	sharedscripts
+	postrotate
+		test ! -x /usr/sbin/squid || /usr/sbin/squid -k rotate
+	endscript
+}

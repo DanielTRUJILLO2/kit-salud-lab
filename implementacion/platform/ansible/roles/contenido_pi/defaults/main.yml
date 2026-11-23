@@ -1,0 +1,30 @@
+---
+# Contenido del kit en la Raspberry Pi 5 (Infraestructura II). Sin VMs no hay
+# publicación de clinica01 a comunidad01: el contenido vive en un volumen
+# propio del disco de 1 TB y el personal lo sube por SMB desde la Interna.
+contenido_lv_vg: kitvg
+contenido_lv_nombre: medios
+contenido_lv_tamano: 600g
+contenido_raiz: /srv/medios
+contenido_montaje_opciones: defaults,noatime,nofail
+
+# Carpetas donde el personal puede escribir (las demás son de los roles)
+contenido_carpetas:
+  - zim
+  - videos/salud
+  - videos/comunidad
+  - documentos
+  - documentos/salud
+  - documentos/educacion
+  - documentos/ocio
+
+# Recurso SMB "contenido" sin Active Directory: un usuario local, solo en la
+# dirección de los servicios clínicos (.11) y solo desde la Interna (F-05)
+contenido_smb_usuario: contenido
+contenido_smb_password: "{{ vault_contenido_smb_password }}"
+contenido_smb_escucha:
+  - "{{ equipos.clinica01.ipv4 }}"
+  - "{{ equipos.clinica01.ipv6 }}"
+contenido_smb_permitidos:
+  - "{{ redes.interna.ipv4 }}"
+  - "{{ redes.interna.ipv6 }}"

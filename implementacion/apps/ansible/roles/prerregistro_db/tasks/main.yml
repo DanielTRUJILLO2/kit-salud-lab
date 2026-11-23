@@ -1,0 +1,84 @@
+---
+- name: LV para los datos de PostgreSQL
+  community.general.lvol:
+    vg: "{{ prerregistro_db_lv_vg }}"
+    lv: "{{ prerregistro_db_lv_nombre }}"
+    size: "{{ prerregistro_db_lv_tamano }}"
+    shrink: false
+
+- name: Sistema de archivos del LV
+  community.general.filesystem:
+    dev: "/dev/{{ prerregistro_db_lv_vg }}/{{ prerregistro_db_lv_nombre }}"
+    fstype: ext4
+    opts: "-L {{ prerregistro_db_lv_nombre }}"
+
+- name: Montaje del LV (noatime, nofail)
+  ansible.posix.mount:
+    path: "{{ prerregistro_db_montaje }}"
+    src: "/dev/{{ prerregistro_db_lv_vg }}/{{ prerregistro_db_lv_nombre }}"
+    fstype: ext4
+    opts: defaults,noatime,nofail
+    state: mounted
+
+- name: Directorio del Compose
+  ansible.builtin.file:
+    path: "{{ prerregistro_db_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+
+- name: Compose
+  ansible.builtin.template:
+    src: compose.yml.j2
+    dest: "{{ prerregistro_db_dir }}/compose.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Contraseña del superusuario desde el vault
+  ansible.builtin.copy:
+    dest: "{{ prerregistro_db_dir }}/.env"
+    content: |
+      POSTGRES_USER={{ prerregistro_db_superusuario }}
+      POSTGRES_PASSWORD={{ prerregistro_db_password }}
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+
+- name: Esquema de prerregistro (el mismo de clinica01)
+  ansible.builtin.copy:
+    src: "{{ prerregistro_db_sql }}"
+    dest: "{{ prerregistro_db_dir }}/prerregistro.sql"
+    owner: root
+    group: root
+    mode: "0644"
+  register: prerregistro_db_sql_copia
+
+- name: Levantar PostgreSQL
+  ansible.builtin.command: docker compose up -d --wait
+  args:
+    chdir: "{{ prerregistro_db_dir }}"
+  register: prerregistro_db_up
+  changed_when: prerregistro_db_up.stderr is search('Creat|Recreat|Start')
+
+- name: ¿Ya existe la base prerregistro?
+  ansible.builtin.command: >-
+    docker exec {{ prerregistro_db_contenedor }} psql -U {{ prerregistro_db_superusuario }} -tAc
+    "SELECT 1 FROM pg_database WHERE datname = 'prerregistro'"
+  register: prerregistro_db_hoy
+  changed_when: false
+
+# El SQL es idempotente; se ejecuta si cambió o si falta la base
+- name: Base, tabla y usuarios de prerregistro
+  ansible.builtin.shell: >-
+    docker exec -i {{ prerregistro_db_contenedor }} psql -U {{ prerregistro_db_superusuario }} -d postgres
+    -v ON_ERROR_STOP=1 -v clave="$CLAVE" -v clave_consultas="$CLAVE_CONSULTAS"
+    < {{ prerregistro_db_dir }}/prerregistro.sql
+  environment:
+    CLAVE: "{{ dhis2_prerregistro_password }}"
+    CLAVE_CONSULTAS: "{{ dhis2_consultas_password }}"
+  when: prerregistro_db_sql_copia is changed or prerregistro_db_hoy.stdout != '1'
+  changed_when: true
+  no_log: true

@@ -1,0 +1,20 @@
+---
+# Inventario del kit real.
+all:
+  children:
+    kit:
+      hosts:
+        kit01:
+          ansible_host: 100.90.225.113   # NetBird (D-21); en el sitio, 10.20.10.1 desde una IP admin
+    vms:
+      # Se llega a ellas a través de kit01 (D-18), ver group_vars/vms.yml
+      hosts:
+        clinica01:
+          ansible_host: 10.20.20.11
+        comunidad01:
+          ansible_host: 10.20.20.12
+    pruebas:
+      # prueba01 en br-com (D-24); se entra desde kit01 por su link-local
+      hosts:
+        prueba01:
+          ansible_host: prueba01

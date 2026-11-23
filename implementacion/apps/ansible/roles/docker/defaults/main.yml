@@ -1,0 +1,13 @@
+---
+# Docker de los paquetes de Ubuntu 24.04, con versión fija (AGENTS.md, sección 5)
+docker_paquetes:
+  docker.io: 29.1.3-0ubuntu3~24.04.2
+  docker-compose-v2: 2.40.3+ds1-0ubuntu1~24.04.1
+
+# Con true Docker escribe sus reglas de iptables (VMs del Mini PC, con ufw).
+# En la Raspberry Pi 5 Docker corre en el mismo equipo que el router: false,
+# para que nftables del kit sea la única política (Infraestructura II, RP-7)
+docker_iptables: true
+
+docker_log_max_size: 10m
+docker_log_max_file: 3

@@ -1,0 +1,114 @@
+---
+# --- Volumen de medios (antes de los roles kiwix y jellyfin) ----------------
+- name: LV de medios
+  community.general.lvol:
+    vg: "{{ contenido_lv_vg }}"
+    lv: "{{ contenido_lv_nombre }}"
+    size: "{{ contenido_lv_tamano }}"
+    shrink: false
+
+- name: Sistema de archivos del LV
+  community.general.filesystem:
+    dev: "/dev/{{ contenido_lv_vg }}/{{ contenido_lv_nombre }}"
+    fstype: ext4
+    opts: "-L {{ contenido_lv_nombre }}"
+
+- name: Montaje del LV (noatime, nofail)
+  ansible.posix.mount:
+    path: "{{ contenido_raiz }}"
+    src: "/dev/{{ contenido_lv_vg }}/{{ contenido_lv_nombre }}"
+    fstype: ext4
+    opts: "{{ contenido_montaje_opciones }}"
+    state: mounted
+
+# --- Usuario y carpetas ----------------------------------------------------
+- name: Usuario del recurso, sin shell ni contraseña de sistema
+  ansible.builtin.user:
+    name: "{{ contenido_smb_usuario }}"
+    system: true
+    create_home: false
+    home: "{{ contenido_raiz }}"
+    shell: /usr/sbin/nologin
+    password: "!"
+
+- name: Raíz de medios
+  ansible.builtin.file:
+    path: "{{ contenido_raiz }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Los roles kiwix y jellyfin no fijan el dueño de estas carpetas, así que el
+# personal escribe en ellas por SMB y Kiwix y Jellyfin las leen
+- name: Carpetas donde escribe el personal
+  ansible.builtin.file:
+    path: "{{ contenido_raiz }}/{{ item }}"
+    state: directory
+    owner: "{{ contenido_smb_usuario }}"
+    group: "{{ contenido_smb_usuario }}"
+    mode: "0755"
+  loop: "{{ contenido_carpetas }}"
+
+# --- ZIM de la biblioteca (misma lista que antes, contenido.yml) -----------
+- name: ZIM de la biblioteca
+  ansible.builtin.get_url:
+    url: "{{ contenido_zim_origen }}/{{ item.carpeta }}/{{ item.archivo }}"
+    dest: "{{ contenido_raiz }}/zim/{{ item.archivo }}"
+    checksum: "sha256:{{ item.sha256 }}"
+    owner: "{{ contenido_smb_usuario }}"
+    group: "{{ contenido_smb_usuario }}"
+    mode: "0644"
+    timeout: 120
+  loop: "{{ contenido_zim }}"
+  loop_control:
+    label: "{{ item.archivo }}"
+
+# --- Recurso SMB sin dominio -----------------------------------------------
+- name: Samba
+  ansible.builtin.apt:
+    name: samba
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: smb.conf, validado con testparm
+  ansible.builtin.template:
+    src: smb.conf.j2
+    dest: /etc/samba/smb.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+    validate: testparm -s %s
+  notify: Reiniciar Samba
+
+- name: ¿El usuario ya está en Samba?
+  ansible.builtin.command: pdbedit -L -u {{ contenido_smb_usuario }}
+  register: contenido_smb_existe
+  changed_when: false
+  failed_when: false
+
+- name: Contraseña de Samba del usuario (solo la primera vez)
+  ansible.builtin.shell: >-
+    printf '%s\n%s\n' "$CLAVE" "$CLAVE" | smbpasswd -s -a {{ contenido_smb_usuario }}
+  environment:
+    CLAVE: "{{ contenido_smb_password }}"
+  when: contenido_smb_existe.rc != 0
+  changed_when: true
+  no_log: true
+
+# Sin dominio no hace falta nmbd ni el servicio de AD
+- name: nmbd y samba-ad-dc apagados
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: false
+    state: stopped
+  loop: [nmbd, samba-ad-dc]
+  failed_when: false
+
+- name: smbd activo al arrancar
+  ansible.builtin.systemd_service:
+    name: smbd
+    enabled: true
+    state: started

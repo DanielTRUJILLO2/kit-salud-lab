@@ -1,5 +1,7 @@
 # Infraestructura II · Entrega final: diagnóstico, arquitectura y plan
 
+> **Cambio del 23/11/2026.** El kit ya no usa el Mini PC: lo reemplaza una **Raspberry Pi 5 con un disco de 1 TB**. El diagnóstico, la rúbrica y las actividades siguen vigentes, pero el hardware, las VMs y el firewall de este documento están reemplazados por `05-especificacion-despliegue-raspberry-pi.md`.
+
 Kit móvil de atención primaria en salud · 2026-2 · Fases 1 a 3 del trabajo final (antes de implementar).
 
 > **Estado de este documento.** Es un análisis y una propuesta. Nada de lo que aparece en la sección 4 como "por implementar" está hecho todavía. Lo marcado como "verificado" lo está según la evidencia de los repositorios (`workspace-main/contexto/estado.md`, `docs-main/evidencias/` y `kit-salud-lab-t04/evidencias/`), no por una prueba nueva hecha hoy.

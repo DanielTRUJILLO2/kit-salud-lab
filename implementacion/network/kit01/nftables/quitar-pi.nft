@@ -1,0 +1,8 @@
+#!/usr/sbin/nft -f
+# Quita solo las tablas del kit en la Raspberry Pi 5 (restauración programada y
+# ExecStop). Sin VMs no existe la tabla bridge filtro_vms. No toca las tablas
+# de iptables-nft de NetBird.
+table inet filtro
+delete table inet filtro
+table ip nat_kit
+delete table ip nat_kit

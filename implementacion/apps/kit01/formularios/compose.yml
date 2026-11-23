@@ -1,0 +1,30 @@
+# Formularios de prerregistro en la Raspberry Pi 5 (Infraestructura II). Mismo
+# código que en comunidad01; cambia de dónde sale la base: PostgreSQL local del
+# rol prerregistro_db, en la red interna de Docker "prerregistro" (sin puertos
+# publicados). Docker corre sin iptables, así que la imagen se construye con la
+# red del host para que pip llegue a Internet por la salida del equipo (F-18).
+name: formularios
+
+services:
+  app:
+    build:
+      context: .
+      network: host
+    image: kitsalud/formularios:1
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8100:8000"
+    networks: [prerregistro]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  prerregistro:
+    external: true

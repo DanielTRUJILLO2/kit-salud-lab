@@ -1,0 +1,14 @@
+---
+# Proxy local Squid en kit01 (Infraestructura II). Lo usan el rol kit01_squid
+# (playbooks/squid.yml) y el firewall (kit01_firewall, playbooks/red-kit01.yml).
+# Con squid_activo en false el firewall no redirige nada a Squid.
+squid_activo: true
+# Explícito en 10.20.20.10 y ::10 para las VMs (F-26); intercept en 10.20.40.1
+# para el HTTP de la Comunidad que aceptó el portal (F-27)
+squid_puerto_explicito: 3128
+squid_puerto_intercept: 3129
+
+# URL HTTP (no HTTPS) públicas que se quieren tener en caché. Las elige el
+# equipo; se piden cuando hay Internet (kit-squid-precarga). Ejemplo de formato:
+#   - http://servidor.ejemplo/ruta/archivo.pdf
+squid_precarga_urls: []

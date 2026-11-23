@@ -1,0 +1,19 @@
+---
+# Aplicaciones del kit en la Raspberry Pi 5 (Infraestructura II): lo que antes
+# estaba en comunidad01 y el prerregistro, ahora en el host con Docker sin
+# iptables. Va después de ca.yml (raíz de la CA) y de red-kit01.yml.
+#   ansible-playbook playbooks/apps-pi.yml
+# Orden: Docker → volumen de medios y recurso SMB → Kiwix y Jellyfin → CA →
+# PostgreSQL → formularios → Caddy (que necesita todo lo anterior)
+- name: Aplicaciones en la Raspberry Pi 5
+  hosts: kit
+  become: true
+  roles:
+    - docker
+    - contenido_pi
+    - kiwix
+    - jellyfin
+    - ca_interna
+    - prerregistro_db
+    - formularios
+    - caddy

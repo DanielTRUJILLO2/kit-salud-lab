@@ -1,0 +1,15 @@
+---
+# Proxy local Squid en kit01 (Infraestructura II): LV de la caché, paquete,
+# configuración, modo con y sin Internet, precarga e informe. Las reglas que
+# le llevan tráfico (F-26, F-27) las pone red-kit01.yml; se aplica primero este
+# playbook y después red-kit01.yml, para que Squid ya escuche cuando llegue la
+# redirección.
+#   ansible-playbook playbooks/squid.yml --check --diff
+#   ansible-playbook playbooks/squid.yml
+#   ansible-playbook playbooks/red-kit01.yml --check --diff
+#   ansible-playbook playbooks/red-kit01.yml
+- name: Proxy Squid en kit01
+  hosts: kit
+  become: true
+  roles:
+    - kit01_squid

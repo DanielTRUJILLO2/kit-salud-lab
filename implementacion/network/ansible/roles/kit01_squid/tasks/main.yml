@@ -1,0 +1,187 @@
+---
+# --- Volumen de la caché ---------------------------------------------------
+- name: LV para la caché de Squid
+  community.general.lvol:
+    vg: "{{ squid_lv_vg }}"
+    lv: "{{ squid_lv_nombre }}"
+    size: "{{ squid_lv_tamano }}"
+    shrink: false
+
+- name: Sistema de archivos del LV
+  community.general.filesystem:
+    dev: "/dev/{{ squid_lv_vg }}/{{ squid_lv_nombre }}"
+    fstype: ext4
+    opts: "-L {{ squid_lv_nombre }}"
+
+# noatime: la caché lee mucho y no necesita la hora de acceso; nofail: kit01
+# arranca aunque el LV falle (Squid no, por RequiresMountsFor)
+- name: Montaje del LV antes de instalar Squid
+  ansible.posix.mount:
+    path: "{{ squid_cache_raiz }}"
+    src: "/dev/{{ squid_lv_vg }}/{{ squid_lv_nombre }}"
+    fstype: ext4
+    opts: "{{ squid_montaje_opciones }}"
+    state: mounted
+
+# --- Paquete ---------------------------------------------------------------
+- name: Paquete de Squid
+  ansible.builtin.apt:
+    name: squid
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# Versión fija, como los demás servicios críticos de kit01
+- name: Squid retenido
+  ansible.builtin.dpkg_selections:
+    name: squid
+    selection: hold
+
+- name: El paquete trae el almacén aufs y las políticas heap
+  ansible.builtin.command: squid -v
+  register: kit01_squid_opciones
+  check_mode: false
+  changed_when: false
+
+- name: aufs y heap disponibles
+  ansible.builtin.assert:
+    that:
+      - "'aufs' in kit01_squid_opciones.stdout"
+      - "'heap' in kit01_squid_opciones.stdout"
+    fail_msg: "El paquete de Squid no trae aufs o heap: {{ kit01_squid_opciones.stdout }}"
+    quiet: true
+
+- name: Dueño de la carpeta de la caché
+  ansible.builtin.file:
+    path: "{{ squid_cache_raiz }}"
+    state: directory
+    owner: proxy
+    group: proxy
+    mode: "0750"
+
+# --- Configuración ---------------------------------------------------------
+- name: Archivo del modo (lo cambia kit-squid-modo; aquí solo se crea)
+  ansible.builtin.copy:
+    dest: "{{ squid_modo_conf }}"
+    content: "# Lo escribe kit-squid-modo; no editar a mano\noffline_mode off\n"
+    owner: root
+    group: root
+    mode: "0644"
+    force: false
+
+- name: squid.conf, validado con squid -k parse
+  ansible.builtin.template:
+    src: "{{ kit01_squid_fuente }}/squid.conf.j2"
+    dest: /etc/squid/squid.conf
+    owner: root
+    group: root
+    mode: "0644"
+    backup: true
+    validate: squid -k parse -f %s
+  notify: Reiniciar Squid
+
+- name: Carpeta del drop-in de squid.service
+  ansible.builtin.file:
+    path: /etc/systemd/system/squid.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Arranque después de la red y del montaje, con tope de memoria
+  ansible.builtin.template:
+    src: squid-kit01.conf.j2
+    dest: /etc/systemd/system/squid.service.d/kit01.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reiniciar Squid
+
+- name: Rotación diaria de los registros
+  ansible.builtin.template:
+    src: logrotate-squid.j2
+    dest: /etc/logrotate.d/squid
+    owner: root
+    group: root
+    mode: "0644"
+
+# squid -z crea las carpetas de la caché; solo hace falta la primera vez
+- name: ¿La caché ya tiene su estructura?
+  ansible.builtin.stat:
+    path: "{{ squid_cache_dir }}/00"
+  register: kit01_squid_estructura
+
+- name: Detener Squid para crear la caché
+  ansible.builtin.systemd_service:
+    name: squid
+    state: stopped
+  when: not kit01_squid_estructura.stat.exists and not ansible_check_mode
+
+- name: Crear la estructura de la caché
+  ansible.builtin.command: squid -z -N -f /etc/squid/squid.conf
+  args:
+    creates: "{{ squid_cache_dir }}/00"
+  when: not ansible_check_mode
+
+- name: Squid activo al arrancar
+  ansible.builtin.systemd_service:
+    name: squid
+    enabled: true
+    state: started
+    daemon_reload: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# --- Modo con y sin Internet, precarga e informe ---------------------------
+- name: Carpeta de la configuración del kit
+  ansible.builtin.file:
+    path: "{{ squid_precarga_lista | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Lista de precarga
+  ansible.builtin.template:
+    src: precarga.txt.j2
+    dest: "{{ squid_precarga_lista }}"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Scripts del modo, la precarga y el informe
+  ansible.builtin.template:
+    src: "{{ kit01_squid_fuente }}/{{ item }}.j2"
+    dest: "/usr/local/sbin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop: [kit-squid-modo, kit-squid-precarga, kit-squid-informe]
+
+- name: Unidades de systemd del modo y de la precarga
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - kit-squid-modo.path
+    - kit-squid-modo.service
+    - kit-squid-precarga.service
+    - kit-squid-precarga.timer
+  notify: Reiniciar la vigilancia del modo
+
+- name: Vigilancia del modo y precarga diaria activas
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+  loop: [kit-squid-modo.path, kit-squid-precarga.timer]
+  ignore_errors: "{{ ansible_check_mode }}"
+
+# Deja el modo de Squid igual al de kit-internet desde ya
+- name: Modo inicial
+  ansible.builtin.command: /usr/local/sbin/kit-squid-modo
+  changed_when: false
+  when: not ansible_check_mode

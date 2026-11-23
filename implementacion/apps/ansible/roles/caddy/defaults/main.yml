@@ -1,0 +1,11 @@
+---
+# Compose de Caddy en la VM y su estado (certificados de la CA interna)
+caddy_dir: /srv/caddy
+# Archivos del repositorio apps que se copian tal cual (apps/<vm>/caddy/)
+caddy_fuente: "{{ role_path }}/../../../{{ inventory_hostname }}/caddy"
+# Archivos estáticos que se publican tal cual (página y raíz de la CA). En la
+# Raspberry Pi 5 se usan los de comunidad01
+caddy_publica: "{{ caddy_fuente }}/publica"
+
+# caddy_origenes y caddy_puertos (ufw) se definen por VM en el inventario
+# (host_vars/clinica01.yml y host_vars/comunidad01.yml)

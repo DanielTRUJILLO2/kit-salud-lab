@@ -1,0 +1,12 @@
+# {{ ansible_managed }} (rol kit01_squid)
+# Squid escucha en 10.20.20.10 (br-srv) y 10.20.40.1 (br-com): necesita la red
+# y el firewall cargados, y el LV de la caché montado
+[Unit]
+After=network-online.target nftables.service
+Wants=network-online.target
+RequiresMountsFor={{ squid_cache_raiz }}
+
+[Service]
+Restart=on-failure
+RestartSec=5
+MemoryMax={{ squid_memoria_max }}

@@ -1,0 +1,26 @@
+# {{ ansible_managed }} (rol prerregistro_db, Infraestructura II)
+# PostgreSQL solo en la red interna de Docker "{{ prerregistro_db_red }}": sin
+# puertos publicados, así que solo llega la app de formularios.
+name: prerregistro
+
+services:
+  db:
+    image: {{ prerregistro_db_imagen }}
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - {{ prerregistro_db_montaje }}/data:/var/lib/postgresql/data
+    networks:
+      {{ prerregistro_db_red }}:
+        aliases: [{{ prerregistro_db_alias }}]
+    mem_limit: {{ prerregistro_db_memoria }}
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+networks:
+  {{ prerregistro_db_red }}:
+    name: {{ prerregistro_db_red }}

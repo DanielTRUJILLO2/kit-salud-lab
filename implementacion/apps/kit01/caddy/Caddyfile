@@ -1,0 +1,68 @@
+# Proxy inverso del kit en la Raspberry Pi 5 (Infraestructura II). Es el
+# Caddyfile de comunidad01 con un "bind" por sitio: los servicios comunitarios
+# solo escuchan en la dirección .12 y nftables decide quién llega a ella (F-07,
+# F-09). El 443 de .10 es de nginx (monitoreo) y el 80 de 10.20.40.1 del portal.
+{
+	skip_install_trust
+	default_sni registro.salud.movil
+	# CA del kit: firma con el intermedio de este equipo, que solo vale para
+	# sus nombres (ca_nombres en host_vars); la llave de la raíz no se usa aquí
+	pki {
+		ca local {
+			name "Kit de salud movil"
+			root {
+				format pem_file
+				cert /pki/raiz.crt
+			}
+			intermediate {
+				format pem_file
+				cert /pki/intermedio.crt
+				key /pki/intermedio.key
+			}
+		}
+	}
+}
+
+(comunitario) {
+	bind 10.20.20.12 [fd5a:fc7e:d716:20::12]
+	log
+}
+
+# Biblioteca Kiwix
+http://biblioteca.salud.movil {
+	import comunitario
+	reverse_proxy 127.0.0.1:8090
+}
+
+# Videos y audios de Jellyfin; Caddy manda la IP real del cliente
+http://videos.salud.movil {
+	import comunitario
+	reverse_proxy 127.0.0.1:8096
+}
+
+# Documentos PDF y sitios estáticos sin conexión, por carpetas (salud,
+# educacion, ocio), con caché de un día en el navegador
+http://documentos.salud.movil {
+	import comunitario
+	root * /srv/documentos
+	header Cache-Control "public, max-age=86400"
+	file_server browse {
+		hide .*
+	}
+}
+
+# Raíz de la CA del kit para instalarla en los equipos
+http://ca.salud.movil {
+	import comunitario
+	root * /srv/publica
+	@raiz path /raiz.crt
+	header @raiz Content-Type application/x-x509-ca-cert
+	file_server
+}
+
+# Formularios de prerregistro, por HTTPS con la CA del kit
+registro.salud.movil {
+	import comunitario
+	tls internal
+	reverse_proxy 127.0.0.1:8100
+}

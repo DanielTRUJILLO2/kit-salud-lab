@@ -1,0 +1,203 @@
+#!/usr/sbin/nft -f
+# Firewall del kit sobre la Raspberry Pi 5 (Infraestructura II). Un solo
+# equipo: lo que antes estaba en las VMs clinica01 (.11) y comunidad01 (.12)
+# ahora son direcciones de la propia Pi en br-srv, así que ese tráfico entra
+# por "input" y no por "forward". Las zonas, los flujos permitidos y los
+# bloqueos son los mismos de la matriz del kit (secciones 6.3 y 11 del
+# documento de arquitectura), en IPv4 e IPv6.
+#
+# No usa "flush ruleset": NetBird (iptables-nft) tiene sus propias tablas. Docker
+# corre con "iptables": false, así que no agrega reglas: esta es la única política.
+
+define if_wan        = "{{ iface_wan }}"
+define if_interna    = "{{ redes.interna.interfaz }}"
+define if_comunidad  = "{{ redes.comunidad.interfaz }}"
+define if_netbird    = "{{ kit01_firewall_if_netbird }}"
+
+define admin4      = {{ admin_ipv4_rango }}
+define srv4        = {{ servicios_kit01.ipv4 }}
+define srv6        = {{ servicios_kit01.ipv6 }}
+define gw_com4     = {{ redes.comunidad.gw4 }}
+define gw_com6     = {{ redes.comunidad.gw6 }}
+define red_kit4    = {{ red_kit4 }}
+# Servicios clínicos (antes clinica01) y comunitarios (antes comunidad01)
+define clinico4    = {{ equipos.clinica01.ipv4 }}
+define clinico6    = {{ equipos.clinica01.ipv6 }}
+define comunitario4 = {{ equipos.comunidad01.ipv4 }}
+define comunitario6 = {{ equipos.comunidad01.ipv6 }}
+define sw01_4      = {{ equipos.sw01.ipv4 }}
+define sw01_6      = {{ equipos.sw01.ipv6 }}
+define ula_kit6    = {{ ula_kit6 }}
+define wg_puerto   = {{ kit01_firewall_wg_puerto }}
+
+table inet filtro
+delete table inet filtro
+
+table inet filtro {
+	# MAC de la Comunidad que aceptaron el portal cautivo; vencen solas
+	set {{ portal_set }} {
+		type ether_addr
+		flags timeout
+		timeout {{ portal_timeout }}
+	}
+
+	chain input {
+		type filter hook input priority filter; policy drop;
+
+		iif "lo" accept
+		ct state established,related accept
+		ct state invalid counter drop
+
+		# ICMPv6 imprescindible (RFC 4890, F-19); DAD y MLD usan el origen ::
+		ip6 saddr { fe80::/10, $ula_kit6 } icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-solicit, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert, mld-listener-query, mld-listener-report, mld2-listener-report } counter accept
+		ip6 saddr :: icmpv6 type { nd-neighbor-solicit, mld2-listener-report } counter accept
+
+		# La Comunidad nunca llega a los servicios clínicos (F-20), con o sin portal
+		iifname $if_comunidad ip daddr $clinico4 counter goto bloqueo_f20
+		iifname $if_comunidad ip6 daddr $clinico6 counter goto bloqueo_f20
+
+		# Eco ICMP: Interna y NetBird a cualquier dirección del kit (F-01, F-22);
+		# la Comunidad solo hacia su gateway (F-23)
+		iifname { $if_interna, $if_netbird } icmp type echo-request counter accept
+		iifname $if_interna icmpv6 type echo-request counter accept
+		iifname $if_comunidad ip daddr $gw_com4 icmp type echo-request counter accept
+		iifname $if_comunidad ip6 daddr { $gw_com6, fe80::1 } icmpv6 type echo-request counter accept
+
+		# DHCPv4 y DHCPv6 stateless (F-04)
+		iifname { $if_interna, $if_comunidad } udp dport 67 counter accept
+		iifname { $if_interna, $if_comunidad } ip6 saddr fe80::/10 udp dport 547 counter accept
+
+		# Página del portal cautivo, solo por HTTP, para la Comunidad (F-08)
+		iifname $if_comunidad ip daddr $gw_com4 tcp dport 80 counter accept
+		iifname $if_comunidad ip6 daddr $gw_com6 tcp dport 80 counter accept
+
+		# DNS y NTP en la IP de servicios .10 (F-03)
+		iifname { $if_interna, $if_comunidad } ip daddr $srv4 meta l4proto { tcp, udp } th dport 53 counter accept
+		iifname { $if_interna, $if_comunidad } ip6 daddr $srv6 meta l4proto { tcp, udp } th dport 53 counter accept
+		iifname { $if_interna, $if_comunidad } ip daddr $srv4 udp dport 123 counter accept
+		iifname { $if_interna, $if_comunidad } ip6 daddr $srv6 udp dport 123 counter accept
+
+		# Logs de sw01 hacia rsyslog (F-16)
+		iifname $if_interna ip saddr $sw01_4 ip daddr $srv4 udp dport 514 counter accept
+		iifname $if_interna ip6 saddr $sw01_6 ip6 daddr $srv6 udp dport 514 counter accept
+
+		# Interna hacia los servicios clínicos: DHIS2 (443) y recurso SMB (445) (F-05)
+		iifname $if_interna ip daddr $clinico4 tcp dport { 443, 445 } counter accept
+		iifname $if_interna ip6 daddr $clinico6 tcp dport { 443, 445 } counter accept
+
+		# Interna hacia biblioteca, videos, documentos (80) y registro (443) (F-07)
+		iifname $if_interna ip daddr $comunitario4 tcp dport { 80, 443 } counter accept
+		iifname $if_interna ip6 daddr $comunitario6 tcp dport { 80, 443 } counter accept
+
+		# Comunidad que aceptó el portal hacia los servicios comunitarios (F-09)
+		iifname $if_comunidad ether saddr @{{ portal_set }} ip daddr $comunitario4 tcp dport { 80, 443 } counter accept
+		iifname $if_comunidad ether saddr @{{ portal_set }} ip6 daddr $comunitario6 tcp dport { 80, 443 } counter accept
+{% if squid_activo | default(false) %}
+
+		# Proxy Squid intercept: solo lo que redirigió portal_redireccion (F-27)
+		iifname $if_comunidad ether saddr @{{ portal_set }} ip daddr $gw_com4 tcp dport {{ squid_puerto_intercept }} ct status dnat counter accept
+{% endif %}
+
+		# HTTPS de la Comunidad sin aceptar hacia los servicios comunitarios: se
+		# rechaza enseguida, porque el portal va por HTTP
+		iifname $if_comunidad ether saddr != @{{ portal_set }} ip daddr $comunitario4 tcp dport 443 counter reject with tcp reset
+		iifname $if_comunidad ether saddr != @{{ portal_set }} ip6 daddr $comunitario6 tcp dport 443 counter reject with tcp reset
+
+		# Administración: SSH y monitoreo solo desde admin y NetBird (F-01, F-21)
+		iifname $if_interna ip saddr $admin4 tcp dport { 22, 443 } counter accept
+		iifname $if_netbird tcp dport { 22, 443 } counter accept
+
+		# Túnel de NetBird (WireGuard) por la WAN
+		iifname $if_wan udp dport $wg_puerto counter accept
+
+		# Bloqueado y registrado: la Comunidad hacia la gestión (F-20) y el SSH de
+		# la Interna que no es admin, por IPv6 de nadie (F-21)
+		iifname $if_comunidad tcp dport { 22, 443 } counter goto bloqueo_f20
+		iifname $if_interna ip saddr != $admin4 tcp dport 22 counter goto bloqueo_f21
+		iifname $if_interna meta nfproto ipv6 tcp dport 22 counter goto bloqueo_f21
+
+		limit rate 10/second burst 50 packets log prefix "fw-drop " level info
+		counter
+	}
+
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+
+		ct state established,related accept
+		ct state invalid counter drop
+
+		# Errores ICMPv6 que IPv6 necesita en tránsito (F-19)
+		icmpv6 type { destination-unreachable, packet-too-big, time-exceeded, parameter-problem } counter accept
+
+		# Bloqueado y registrado: la Comunidad hacia la Interna (F-20)
+		iifname $if_comunidad oifname $if_interna counter goto bloqueo_f20
+
+		# Interna hacia Internet, solo IPv4 con NAT (F-24)
+		iifname $if_interna oifname $if_wan meta nfproto ipv4 counter accept
+
+		# Comunidad que aceptó el portal hacia Internet, solo IPv4 con NAT (F-10)
+		iifname $if_comunidad oifname $if_wan ether saddr @{{ portal_set }} meta nfproto ipv4 counter accept
+
+		# HTTPS de la Comunidad sin aceptar hacia Internet: RST enseguida
+		iifname $if_comunidad ether saddr != @{{ portal_set }} tcp dport 443 counter reject with tcp reset
+
+		limit rate 10/second burst 50 packets log prefix "fw-drop " level info
+		counter
+	}
+
+	# El HTTP de la Comunidad sin aceptar va al portal, en IPv4 e IPv6 (6.4)
+	chain portal_redireccion {
+		type nat hook prerouting priority dstnat; policy accept;
+
+		iifname $if_comunidad ether saddr != @{{ portal_set }} fib daddr type != local meta nfproto ipv4 tcp dport 80 counter dnat ip to $gw_com4
+		iifname $if_comunidad ether saddr != @{{ portal_set }} fib daddr type != local meta nfproto ipv6 tcp dport 80 counter dnat ip6 to $gw_com6
+{% if squid_activo | default(false) %}
+
+		# Ya aceptó: su HTTP hacia Internet pasa por Squid (F-27), solo IPv4
+		iifname $if_comunidad ether saddr @{{ portal_set }} fib daddr type != local ip daddr != $red_kit4 tcp dport 80 counter redirect to :{{ squid_puerto_intercept }}
+{% endif %}
+	}
+
+	# Salida del equipo. Hacia dentro del kit y por wt0 no se filtra; hacia
+	# Internet solo lo de F-18 (apt, imágenes de Docker, NetBird, Squid)
+	chain output {
+		type filter hook output priority filter; policy accept;
+
+		oifname $if_wan jump salida_wan
+	}
+
+	chain salida_wan {
+		ct state established,related accept
+		meta l4proto udp counter accept
+		tcp dport { 53, 80, 443 } counter accept
+		meta l4proto { icmp, ipv6-icmp } counter accept
+		counter goto bloqueo_f18
+	}
+
+	chain bloqueo_f18 {
+		limit rate 10/second burst 50 packets log prefix "fw-drop F-18 " level info
+		counter drop
+	}
+
+	chain bloqueo_f20 {
+		limit rate 10/second burst 50 packets log prefix "fw-drop F-20 " level info
+		counter drop
+	}
+
+	chain bloqueo_f21 {
+		limit rate 10/second burst 50 packets log prefix "fw-drop F-21 " level info
+		counter drop
+	}
+}
+
+# NAT de salida en una tabla aparte. No se llama "ip nat" porque esa es la
+# tabla de iptables-nft que usa NetBird
+table ip nat_kit
+delete table ip nat_kit
+
+table ip nat_kit {
+	chain postrouting {
+		type nat hook postrouting priority srcnat; policy accept;
+		oifname $if_wan ip saddr $red_kit4 counter masquerade
+	}
+}
