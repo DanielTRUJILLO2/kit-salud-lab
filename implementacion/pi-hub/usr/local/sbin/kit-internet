@@ -1,0 +1,33 @@
+#!/bin/bash
+# Kit de salud móvil: ¿hay Internet usable? Escribe "con" o "sin" en
+# /run/kit-internet/modo. La prueba es una consulta DNS real (no un ping): con la
+# Starlink buscando satélites a veces pasa algún ping pero nada funciona.
+# Histéresis: dos fallos seguidos pasan a "sin" y dos aciertos seguidos a "con",
+# para no oscilar con un enlace inestable. Lo usan kit-dns-modo y kit-squid-modo.
+set -u
+ESTADO=/run/kit-internet
+mkdir -p "$ESTADO"
+
+hay_internet() {
+  for d in 1.1.1.1 9.9.9.9; do
+    dig +time=2 +tries=1 @"$d" . NS 2>/dev/null | grep -q 'status: NOERROR' && return 0
+  done
+  return 1
+}
+
+fallos=$(cat "$ESTADO/fallos" 2>/dev/null || echo 0)
+aciertos=$(cat "$ESTADO/aciertos" 2>/dev/null || echo 0)
+anterior=$(cat "$ESTADO/modo" 2>/dev/null || echo sin)
+modo=$anterior
+if hay_internet; then
+  aciertos=$((aciertos + 1)); fallos=0
+  [ "$aciertos" -ge 2 ] && modo=con
+else
+  fallos=$((fallos + 1)); aciertos=0
+  [ "$fallos" -ge 2 ] && modo=sin
+fi
+echo "$fallos" > "$ESTADO/fallos"
+echo "$aciertos" > "$ESTADO/aciertos"
+[ "$modo" = "$anterior" ] && [ -f "$ESTADO/modo" ] && exit 0
+echo "$modo" > "$ESTADO/modo"
+logger -t kit-internet "Modo $modo"

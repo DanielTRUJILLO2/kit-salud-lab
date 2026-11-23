@@ -1,0 +1,27 @@
+# Portal cautivo y contenido local (nginx en la Pi), probado desde el PC de administración
+# Fecha: 2026-11-23 13:38:34 -0500 · desde el PC de administración (10.20.0.165)
+
+--- respuestas por nombre (como las ve un celular de la red pública)
+connectivitycheck.gstatic.com    /generate_204          302 http://portal.salud.movil/
+captive.apple.com                /hotspot-detect.html   302 http://portal.salud.movil/
+neverssl.com                     /                      302 http://portal.salud.movil/
+portal.salud.movil               /                      200 
+portal.hub.lan                   /                      200 
+portal.salud.movil               /catalogo.json         200 
+documentos.salud.movil           /                      200 
+biblioteca.salud.movil           /                      503 
+videos.salud.movil               /                      503 
+
+--- visitas de los celulares (registro de nginx)
+10.20.0.155 - - [23/Nov/2026:13:28:32 -0500] "GET /generate_204 HTTP/1.1" 302 154 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.
+10.20.0.155 - - [23/Nov/2026:13:28:34 -0500] "GET /generate_204 HTTP/1.1" 302 154 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.
+10.20.0.155 - - [23/Nov/2026:13:28:34 -0500] "GET /generate_204 HTTP/1.1" 302 154 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.
+10.20.0.155 - - [23/Nov/2026:13:28:35 -0500] "GET /catalogo.json HTTP/1.1" 200 3838 "http://portal.salud.movil/" "Mozilla/5.0 (Linux; Android 16; 24117RN76E Build/BP2A.25
+10.20.0.155 - - [23/Nov/2026:13:28:35 -0500] "GET /estado HTTP/1.1" 404 196 "http://portal.salud.movil/" "Mozilla/5.0 (Linux; Android 16; 24117RN76E Build/BP2A.250605.031
+10.20.0.155 - - [23/Nov/2026:13:28:35 -0500] "GET /favicon.ico HTTP/1.1" 302 154 "http://portal.salud.movil/" "Mozilla/5.0 (Linux; Android 16; 24117RN76E Build/BP2A.25060
+10.20.0.155 - - [23/Nov/2026:13:28:35 -0500] "GET /generate_204 HTTP/1.1" 302 154 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.
+10.20.0.155 - - [23/Nov/2026:13:28:35 -0500] "GET /generate_204 HTTP/1.1" 302 154 "-" "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.
+10.20.0.155 - - [23/Nov/2026:13:28:40 -0500] "POST /chat HTTP/1.1" 302 154 "-" "Mozilla/5.0 (compatible; WAChat/1.2; +http://www.whatsapp.com/contact)"
+10.20.0.155 - - [23/Nov/2026:13:29:33 -0500] "POST /chat HTTP/1.1" 302 154 "-" "Mozilla/5.0 (compatible; WAChat/1.2; +http://www.whatsapp.com/contact)"
+10.20.0.155 - - [23/Nov/2026:13:29:33 -0500] "POST /chat HTTP/1.1" 302 154 "-" "Mozilla/5.0 (compatible; WAChat/1.2; +http://www.whatsapp.com/contact)"
+10.20.0.155 - - [23/Nov/2026:13:29:41 -0500] "GET /estado HTTP/1.1" 404 196 "http://portal.salud.movil/" "Mozilla/5.0 (Linux; Android 16; 24117RN76E Build/BP2A.250605.031

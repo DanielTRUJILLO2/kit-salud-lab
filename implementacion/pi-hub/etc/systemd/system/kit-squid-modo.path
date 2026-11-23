@@ -1,0 +1,10 @@
+# Kit de salud móvil: cada vez que kit-internet cambia el modo, Squid se ajusta
+[Unit]
+Description=Vigila el modo con y sin Internet para Squid
+
+[Path]
+PathChanged=/run/kit-internet/modo
+Unit=kit-squid-modo.service
+
+[Install]
+WantedBy=multi-user.target

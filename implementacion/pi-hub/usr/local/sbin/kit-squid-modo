@@ -1,0 +1,20 @@
+#!/bin/bash
+# Kit de salud móvil: Squid en modo con o sin Internet según /run/kit-internet/modo.
+#  - sin: offline_mode on, entrega lo guardado sin revalidar (hasta max_stale)
+#  - con: offline_mode off y lanza la precarga
+# Solo reconfigura Squid cuando el modo cambia.
+set -u
+MODO_CONF=/etc/squid/kitsalud-modo.conf
+modo=$(cat /run/kit-internet/modo 2>/dev/null || echo con)
+case "$modo" in
+  sin) deseado="offline_mode on" ;;
+  *)   modo=con; deseado="offline_mode off" ;;
+esac
+actual=$(grep -E '^offline_mode' "$MODO_CONF" 2>/dev/null || true)
+[ "$actual" = "$deseado" ] && exit 0
+printf '# Lo escribe kit-squid-modo; no editar a mano\n%s\n' "$deseado" > "$MODO_CONF.tmp"
+chmod 0644 "$MODO_CONF.tmp"; mv "$MODO_CONF.tmp" "$MODO_CONF"
+systemctl is-active --quiet squid && squid -k reconfigure
+logger -t kit-squid-modo "Modo $modo: $deseado"
+[ "$modo" = con ] && systemctl start --no-block kit-squid-precarga.service 2>/dev/null
+exit 0

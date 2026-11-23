@@ -1,0 +1,7 @@
+[Unit]
+Description=Squid en modo con o sin Internet
+After=squid.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kit-squid-modo

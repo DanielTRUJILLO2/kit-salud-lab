@@ -1,0 +1,11 @@
+# Kit de salud móvil: revisa la salida a Internet cada 30 s
+[Unit]
+Description=Revisión de la salida a Internet
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=30s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

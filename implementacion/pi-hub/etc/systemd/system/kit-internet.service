@@ -1,0 +1,7 @@
+[Unit]
+Description=Revisa si hay Internet y escribe el modo (con o sin)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kit-internet

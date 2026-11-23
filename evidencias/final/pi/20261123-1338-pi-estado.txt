@@ -1,0 +1,71 @@
+# Raspberry Pi 5 (kit01, 10.20.0.162): sistema, disco y servicios
+# Fecha: 2026-11-23 13:38:11 -0500
+
+--- sistema
+ Static hostname: kit01
+Operating System: Ubuntu 24.04.5 LTS
+          Kernel: Linux 6.8.0-1068-raspi
+Raspberry Pi 5 Model B Rev 1.1
+               total        used        free      shared  buff/cache   available
+Mem:           7.8Gi       423Mi       7.0Gi       3.4Mi       503Mi       7.3Gi
+up 1 hour, 12 minutes
+--- disco de datos (VG kitvg, noatime,nofail)
+NAME               SIZE TYPE FSTYPE      LABEL       MOUNTPOINT
+loop0             43.5M loop squashfs                /snap/snapd/27740
+sda              465.8G disk                         
+└─sda1           465.8G part LVM2_member             
+  ├─kitvg-medios   300G lvm  ext4        medios      /srv/medios
+  ├─kitvg-squid     20G lvm  ext4        squid       /var/spool/squid
+  └─kitvg-bd        20G lvm  ext4        bd          /srv/postgres
+mmcblk0           59.5G disk                         
+├─mmcblk0p1        512M part vfat        system-boot /boot/firmware
+└─mmcblk0p2         59G part ext4        writable    /
+  VG    #PV #LV #SN Attr   VSize    VFree   
+  kitvg   1   3   0 wz--n- <465.76g <125.76g
+/srv/medios /dev/mapper/kitvg-medios ext4   rw,noatime
+/var/spool/squid /dev/mapper/kitvg-squid ext4   rw,noatime
+/srv/postgres /dev/mapper/kitvg-bd ext4   rw,noatime
+--- servicios
+dnsmasq                active
+chrony                 active
+squid                  active
+nginx                  active
+ssh                    active
+ufw                    active
+kit-internet.timer     active
+kit-squid-modo.path    active
+kit-dns-modo.path      active
+--- puertos en escucha
+udp 10.20.0.162:53 users:(("dnsmasq",pid=4640,fd=6))
+udp 127.0.0.54:53 users:(("systemd-resolve",pid=613,fd=16))
+udp 127.0.0.53%lo:53 users:(("systemd-resolve",pid=613,fd=14))
+udp 0.0.0.0%eth0:67 users:(("dnsmasq",pid=4640,fd=4))
+udp 0.0.0.0:123 users:(("chronyd",pid=2511,fd=7))
+udp [fe80::2ecf:67ff:feb8:b210]%eth0:53 users:(("dnsmasq",pid=4640,fd=8))
+tcp 127.0.0.54:53 users:(("systemd-resolve",pid=613,fd=17))
+tcp 0.0.0.0:22 users:(("sshd",pid=1134,fd=3),("systemd",pid=1,fd=183))
+tcp 10.20.0.162:3128 users:(("squid",pid=2866,fd=12))
+tcp 10.20.0.162:3129 users:(("squid",pid=2866,fd=13))
+tcp 127.0.0.53%lo:53 users:(("systemd-resolve",pid=613,fd=15))
+tcp 10.20.0.162:80 users:(("nginx",pid=5256,fd=6),("nginx",pid=5255,fd=6),("nginx",pid=5254,fd=6),("nginx",pid=5253,fd=6),("nginx",pid=3288,fd=6))
+tcp 10.20.0.162:53 users:(("dnsmasq",pid=4640,fd=7))
+tcp [fe80::2ecf:67ff:feb8:b210]%eth0:53 users:(("dnsmasq",pid=4640,fd=9))
+tcp [::]:22 users:(("sshd",pid=1134,fd=4),("systemd",pid=1,fd=184))
+--- firewall local (ufw)
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       10.20.0.160/28             # SSH VLAN admin
+53                         ALLOW       10.20.0.0/24               # DNS
+67/udp on eth0             ALLOW       Anywhere                   # DHCP
+123/udp                    ALLOW       10.20.0.0/24               # NTP
+80,443/tcp                 ALLOW       10.20.0.0/24               # Portal
+3128,3129/tcp              ALLOW       10.20.0.0/24               # Squid
+67/udp (v6) on eth0        ALLOW       Anywhere (v6)              # DHCP
+
+--- acceso SSH
+AllowUsers kitsalud
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no

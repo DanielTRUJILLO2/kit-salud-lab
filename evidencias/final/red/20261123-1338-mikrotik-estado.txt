@@ -1,0 +1,141 @@
+# MikroTik CCR2004 (hub-mikrotik): puertos, WAN, relay DHCP, Hotspot, firewall y desvío a Squid
+# Fecha: 2026-11-23 13:38:10 -0500 · desde el PC de administración (10.20.0.165)
+
+  name: hub-mikrotik
+
+                   uptime: 2h35m39s
+                  version: 7.13.5 (stable)
+               build-time: Feb/16/2024 17:35:17
+         factory-software: 7.10
+              free-memory: 3829.0MiB
+             total-memory: 4032.0MiB
+                      cpu: ARM64
+                cpu-count: 4
+                 cpu-load: 0%
+           free-hdd-space: 106.8MiB
+          total-hdd-space: 128.0MiB
+  write-sect-since-reboot: 291
+         write-sect-total: 5920
+               bad-blocks: 0%
+        architecture-name: arm64
+               board-name: CCR2004-16G-2S+
+                 platform: MikroTik
+
+--- puertos (ether9 WAN, ether10 Pi, ether11 AP, ether12 admin)
+0 R  comment=WAN: portatil (simula Starlink) name=ether9 default-name=ether9 mtu=1500 l2mtu=1596 mac-address=D4:01:C3:62:B2:57 orig-mac-address=D4:01:C3:62:B2:57 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m auto-negotiation=yes advertise=10M-baseT-half,10M-baseT-full,100M-baseT-half,100M-baseT-full,1G-baseT-half,1G-baseT-full tx-flow-control=off rx-flow-control=off bandwidth=unlimited/unlimited switch=switch2
+1 RS comment=Servidor hub Raspberry Pi (VLAN 10) name=ether10 default-name=ether10 mtu=1500 l2mtu=1596 mac-address=D4:01:C3:62:B2:58 orig-mac-address=D4:01:C3:62:B2:58 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m auto-negotiation=yes advertise=10M-baseT-half,10M-baseT-full,100M-baseT-half,100M-baseT-full,1G-baseT-half,1G-baseT-full tx-flow-control=off rx-flow-control=off bandwidth=unlimited/unlimited switch=switch2
+2 RS comment=AP UniFi (troncal VLAN 10/20/30) name=ether11 default-name=ether11 mtu=1500 l2mtu=1596 mac-address=D4:01:C3:62:B2:59 orig-mac-address=D4:01:C3:62:B2:59 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m auto-negotiation=yes advertise=10M-baseT-half,10M-baseT-full,100M-baseT-half,100M-baseT-full,1G-baseT-half,1G-baseT-full tx-flow-control=off rx-flow-control=off bandwidth=unlimited/unlimited switch=switch2
+3 RS comment=Portatil admin (VLAN 10) name=ether12 default-name=ether12 mtu=1500 l2mtu=1596 mac-address=D4:01:C3:62:B2:5A orig-mac-address=D4:01:C3:62:B2:5A arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m auto-negotiation=yes advertise=10M-baseT-half,10M-baseT-full,100M-baseT-half,100M-baseT-full,1G-baseT-half,1G-baseT-full tx-flow-control=off rx-flow-control=off bandwidth=unlimited/unlimited switch=switch2
+
+--- WAN (Starlink)
+0 interface=ether9 add-default-route=yes default-route-distance=1 use-peer-dns=yes use-peer-ntp=yes dhcp-options=hostname,clientid status=bound address=192.168.1.159/24 gateway=192.168.1.1 dhcp-server=192.168.1.1 primary-dns=192.168.1.1 expires-after=54m6s
+
+--- direcciones de las VLAN
+0   address=10.20.0.161/28 network=10.20.0.160 interface=vlan10-admin actual-interface=vlan10-admin
+1   address=10.20.0.129/27 network=10.20.0.128 interface=vlan20-salud actual-interface=vlan20-salud
+2   address=10.20.0.1/25 network=10.20.0.0 interface=vlan30-publica actual-interface=vlan30-publica
+3 D address=192.168.1.159/24 network=192.168.1.0 interface=ether9 actual-interface=ether9
+
+--- relay DHCP hacia la Pi
+0 name=relay-salud interface=vlan20-salud dhcp-server=10.20.0.162 delay-threshold=none local-address=10.20.0.129 add-relay-info=no
+1 name=relay-publica interface=vlan30-publica dhcp-server=10.20.0.162 delay-threshold=none local-address=10.20.0.1 add-relay-info=no
+
+--- DNS del MikroTik
+                      servers: 10.20.0.162
+              dynamic-servers: 192.168.1.1
+               use-doh-server: 
+              verify-doh-cert: no
+   doh-max-server-connections: 5
+   doh-max-concurrent-queries: 50
+                  doh-timeout: 5s
+        allow-remote-requests: yes
+          max-udp-packet-size: 4096
+         query-server-timeout: 2s
+          query-total-timeout: 10s
+       max-concurrent-queries: 100
+  max-concurrent-tcp-sessions: 20
+                   cache-size: 2048KiB
+                cache-max-ttl: 1w
+      address-list-extra-time: 0s
+                   cache-used: 39KiB
+
+--- Hotspot: equipos vistos y sesiones
+
+
+--- desvo a Squid
+0 comment=vigila Squid host=10.20.0.162 type=tcp-conn interval=10s up-script=/ip firewall mangle enable [find comment="pbr-squid"] down-script=/ip firewall mangle disable [find comment="pbr-squid"] port=3129 status=up
+
+Columns: CHAIN, ACTION, BYTES, PACKETS
+# CHAIN       ACTION        BYTES  PACKETS
+;;; pbr-squid
+0 prerouting  mark-routing      0        0
+
+--- firewall (contadores)
+Flags: X - DISABLED; D - DYNAMIC
+Columns: CHAIN, ACTION, BYTES, PACKETS
+ #    CHAIN            ACTION           BYTES  PACKETS
+ 0  D forward          jump         1 339 409    3 143
+ 1  D forward          jump           669 114    1 865
+ 2  D input            jump           837 486    4 939
+ 3  D input            drop                 0        0
+ 4  D hs-input         jump           837 486    4 939
+ 5  D hs-input         accept         170 159    2 469
+ 6  D hs-input         accept         591 635    2 021
+;;; contenido local sin iniciar sesion
+ 7  D hs-unauth        return         873 040    2 753
+ 8  D hs-input         jump            75 692      449
+ 9  D hs-unauth        reject           1 048       17
+;;; contenido local sin iniciar sesion
+10  D hs-unauth-to     return         669 114    1 865
+11  D hs-unauth        reject         541 013      822
+12  D hs-unauth-to     reject               0        0
+;;; place hotspot rules here
+13 X  unused-hs-chain  passthrough          0        0
+;;; hub: respuestas
+14    input            accept         414 807    5 414
+;;; hub: invalidos
+15    input            drop               280        7
+;;; hub: ping
+16    input            accept              88        2
+;;; hub: gestion VLAN 10
+17    input            accept           1 380       27
+;;; hub: gestion portatil (solo laboratorio)
+18    input            accept               0        0
+;;; hub: DNS y relay DHCP
+19    input            accept          28 556       91
+;;; hub: DNS por TCP
+20    input            accept              40        1
+;;; hub: todo lo demas al MikroTik
+21    input            drop            18 933      371
+;;; hub: respuestas
+22    forward          accept         872 533    3 166
+;;; hub: invalidos
+23    forward          drop             4 660       87
+;;; hub: VLAN 10 sin restriccion
+24    forward          accept         253 490    3 491
+;;; hub: portatil a la LAN (solo laboratorio)
+25    forward          accept               0        0
+;;; hub: DNS y NTP
+26    forward          accept               0        0
+;;; hub: portal y CDN
+27    forward          accept          51 024      840
+;;; hub: MQTT salud (Fase 3)
+28    forward          accept               0        0
+;;; hub: HTTP desviado a Squid
+29    forward          accept               0        0
+;;; hub: salida a Internet
+30    forward          accept               0        0
+;;; hub: todo lo demas, incluido trafico entre VLAN
+31    forward          drop           654 996      876
+
+--- hora
+         enabled: yes
+            mode: unicast
+         servers: 10.20.0.162
+             vrf: main
+      freq-drift: 17.883 PPM
+          status: synchronized
+   synced-server: 10.20.0.162
+  synced-stratum: 2
+   system-offset: 23.031 ms
+

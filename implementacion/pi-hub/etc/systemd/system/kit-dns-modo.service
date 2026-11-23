@@ -1,0 +1,7 @@
+[Unit]
+Description=DNS en modo con o sin Internet
+After=dnsmasq.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kit-dns-modo

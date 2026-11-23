@@ -1,0 +1,22 @@
+#!/bin/bash
+# Kit de salud móvil: DNS según haya o no Internet (/run/kit-internet/modo).
+#  - sin: cualquier nombre externo responde con la Pi (10.20.0.162). Así el celular
+#    llega al menú del kit en vez de quedarse esperando, y su prueba de conexión
+#    (connectivitycheck, captive.apple.com) abre el portal sola. Los nombres del
+#    kit (salud.movil, hub.lan) tienen su propia regla y no cambian.
+#  - con: se quita la regla y los nombres se resuelven normalmente.
+# Solo reinicia dnsmasq cuando el modo cambia.
+set -u
+REGLA=/etc/dnsmasq.d/zz-sin-internet.conf
+modo=$(cat /run/kit-internet/modo 2>/dev/null || echo con)
+
+if [ "$modo" = sin ]; then
+  [ -f "$REGLA" ] && exit 0
+  printf '# Lo escribe kit-dns-modo: sin Internet, todo nombre externo va al portal del kit\naddress=/#/10.20.0.162\n' > "$REGLA"
+  logger -t kit-dns-modo "Sin Internet: los nombres externos responden con el portal del kit"
+else
+  [ -f "$REGLA" ] || exit 0
+  rm -f "$REGLA"
+  logger -t kit-dns-modo "Con Internet: los nombres se resuelven normalmente"
+fi
+systemctl restart dnsmasq

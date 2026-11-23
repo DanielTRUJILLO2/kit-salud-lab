@@ -1,0 +1,77 @@
+# Kit de salud móvil · nginx en la Raspberry Pi 5 (kit01, 10.20.0.162).
+# Todo el contenido va por el 80 y el 443 de esta IP (el firewall del MikroTik no
+# deja pasar otros puertos), separado por nombre. El walled garden del Hotspot deja
+# llegar a 10.20.0.162 sin iniciar sesión: el contenido local siempre está disponible.
+
+# Portal del kit: el menú por categorías con búsqueda (interfaz/ del repositorio).
+# También responde a portal.hub.lan, el enlace de la página de login del Hotspot,
+# y a cualquier nombre que no sea de otro sitio.
+server {
+	listen 10.20.0.162:80 default_server;
+	server_name portal.salud.movil portal.hub.lan cdn.hub.lan kit01.salud.movil _;
+	root /usr/share/kitsalud-portal;
+	index inicio.html;
+	charset utf-8;
+	access_log /var/log/nginx/portal.log;
+
+	# Cualquier otro nombre (sin Internet, el DNS manda todo aquí) va al portal con
+	# un 302. Con un 302, Android, iPhone y Windows entienden que hay un portal y
+	# muestran "Iniciar sesión en la red"; con un 404 solo dirían "sin Internet"
+	if ($host !~* ^(portal\.salud\.movil|portal\.hub\.lan|cdn\.hub\.lan|kit01\.salud\.movil|10\.20\.0\.162)$) {
+		return 302 http://portal.salud.movil/;
+	}
+
+	location = / { try_files /inicio.html =404; }
+	location = /inicio { try_files /inicio.html =404; }
+	# El estado de los servicios (portal.py) todavía no corre en la Pi: el menú lo muestra "sin datos"
+	location = /estado { return 404; }
+	location / { try_files $uri @portal; }
+	location @portal { return 302 http://portal.salud.movil/; }
+	location ~* \.(css|js|svg|woff2?)$ { expires 1d; }
+}
+
+# Documentos PDF y sitios estáticos sin conexión, por carpetas (salud, educacion, ocio)
+server {
+	listen 10.20.0.162:80;
+	server_name documentos.salud.movil;
+	root /srv/medios/documentos;
+	charset utf-8;
+	autoindex on;
+	autoindex_localtime on;
+	location ~ /\. { deny all; }
+	location ~* \.(pdf|epub|png|jpe?g|svg)$ { expires 1d; }
+}
+
+# Biblioteca (Kiwix, solo en 127.0.0.1:8090). Responde cuando haya ZIM descargados
+server {
+	listen 10.20.0.162:80;
+	server_name biblioteca.salud.movil wiki.hub.lan;
+	location / {
+		proxy_pass http://127.0.0.1:8090;
+		proxy_set_header Host $host;
+		proxy_intercept_errors on;
+		error_page 502 503 504 = @sin_biblioteca;
+	}
+	location @sin_biblioteca {
+		default_type text/html;
+		return 503 '<!doctype html><meta charset="utf-8"><title>Biblioteca</title><p>La biblioteca todavía no tiene libros cargados. <a href="http://portal.salud.movil/">Volver al menú</a></p>';
+	}
+}
+
+# Videos (Jellyfin, solo en 127.0.0.1:8096). Responde cuando Jellyfin esté instalado
+server {
+	listen 10.20.0.162:80;
+	server_name videos.salud.movil;
+	location / {
+		proxy_pass http://127.0.0.1:8096;
+		proxy_set_header Host $host;
+		proxy_set_header X-Forwarded-For $remote_addr;
+		proxy_set_header X-Forwarded-Proto $scheme;
+		proxy_intercept_errors on;
+		error_page 502 503 504 = @sin_videos;
+	}
+	location @sin_videos {
+		default_type text/html;
+		return 503 '<!doctype html><meta charset="utf-8"><title>Videos</title><p>Los videos todavía no están disponibles. <a href="http://portal.salud.movil/">Volver al menú</a></p>';
+	}
+}

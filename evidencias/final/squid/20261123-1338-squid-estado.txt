@@ -1,0 +1,23 @@
+# Proxy Squid en la Pi: puertos, desvío y modo sin Internet
+# Fecha: 2026-11-23 13:38:33 -0500
+
+Squid Cache: Version 6.14
+10.20.0.162:3128
+10.20.0.162:3129
+--- REDIRECT 80 -> 3129 (lo que desvía el MikroTik)
+-A PREROUTING ! -d 10.20.0.162/32 -i eth0 -p tcp -m tcp --dport 80 -j REDIRECT --to-ports 3129
+--- modo: Internet=sin; offline_mode on
+--- registro de cambios de modo
+Nov 23 12:47:40 kit01 kit-squid-modo[3982]: Modo sin: offline_mode on
+Nov 23 12:53:17 kit01 kit-internet[4090]: Modo con
+Nov 23 12:53:17 kit01 kit-squid-modo[4103]: Modo con: offline_mode off
+Nov 23 12:54:29 kit01 kit-internet[4125]: Modo sin
+Nov 23 12:54:29 kit01 kit-squid-modo[4136]: Modo sin: offline_mode on
+Nov 23 12:56:45 kit01 kit-internet[4270]: Modo con
+Nov 23 12:56:45 kit01 kit-squid-modo[4281]: Modo con: offline_mode off
+Nov 23 12:57:59 kit01 kit-internet[4600]: Modo sin
+Nov 23 12:57:59 kit01 kit-dns-modo[4607]: Sin Internet: los nombres externos responden con el portal del kit
+Nov 23 12:57:59 kit01 kit-squid-modo[4629]: Modo sin: offline_mode on
+--- caché
+/dev/mapper/kitvg-squid   20G   17M   20G   1% /var/spool/squid
+17M	/var/spool/squid/cache

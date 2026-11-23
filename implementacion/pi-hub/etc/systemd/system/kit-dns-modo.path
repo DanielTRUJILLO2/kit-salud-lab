@@ -1,0 +1,10 @@
+# Kit de salud móvil: cada vez que kit-internet cambia el modo, el DNS se ajusta
+[Unit]
+Description=Vigila el modo con y sin Internet para el DNS
+
+[Path]
+PathChanged=/run/kit-internet/modo
+Unit=kit-dns-modo.service
+
+[Install]
+WantedBy=multi-user.target

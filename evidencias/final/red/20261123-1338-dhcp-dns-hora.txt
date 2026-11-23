@@ -1,0 +1,41 @@
+# DHCP, DNS y hora en la Pi (dnsmasq y chrony)
+# Fecha: 2026-11-23 13:38:12 -0500
+
+--- préstamos DHCP (VLAN 10 admin .170-.174, VLAN 20 salud .135-.158, VLAN 30 pública .10-.126)
+1795487112 3a:2c:a9:cc:35:c4 10.20.0.155 Redmi-Note-14 01:3a:2c:a9:cc:35:c4
+1795460096 ee:44:6a:9b:c0:43 10.20.0.107 * 01:ee:44:6a:9b:c0:43
+--- últimas entregas DHCP (por relay desde el MikroTik)
+Nov 23 12:59:44 kit01 dnsmasq-dhcp[4640]: 1836845701 DHCPACK(eth0) 10.20.0.107 ee:44:6a:9b:c0:43 Redmi-Note-14
+Nov 23 13:04:55 kit01 dnsmasq-dhcp[4640]: 886363979 DHCPACK(eth0) 10.20.0.20 2e:57:ce:2c:ea:46
+Nov 23 13:05:43 kit01 dnsmasq-dhcp[4640]: 886363982 DHCPACK(eth0) 10.20.0.45 b6:d2:78:20:10:ec
+Nov 23 13:07:41 kit01 dnsmasq-dhcp[4640]: 886363985 DHCPACK(eth0) 10.20.0.27 28:34:ff:48:07:63
+Nov 23 13:08:11 kit01 dnsmasq-dhcp[4640]: 886363987 DHCPACK(eth0) 10.20.0.27 28:34:ff:48:07:63
+Nov 23 13:16:08 kit01 dnsmasq-dhcp[4640]: 2463985692 DHCPACK(eth0) 10.20.0.155 3a:2c:a9:cc:35:c4 Redmi-Note-14
+Nov 23 13:24:56 kit01 dnsmasq-dhcp[4640]: 1638322627 DHCPACK(eth0) 10.20.0.107 ee:44:6a:9b:c0:43 Redmi-Note-14
+Nov 23 13:25:12 kit01 dnsmasq-dhcp[4640]: 2356226066 DHCPACK(eth0) 10.20.0.155 3a:2c:a9:cc:35:c4 Redmi-Note-14
+--- DNS: nombres del kit
+portal.salud.movil         10.20.0.162
+biblioteca.salud.movil     10.20.0.162
+videos.salud.movil         10.20.0.162
+documentos.salud.movil     10.20.0.162
+registro.salud.movil       10.20.0.162
+portal.hub.lan             10.20.0.162
+mikrotik.salud.movil       10.20.0.161
+ap.salud.movil             10.20.0.163
+--- modo Internet: sin
+README
+kitsalud.conf
+zz-sin-internet.conf
+--- DNS sin Internet: los nombres externos van al portal
+neverssl.com                     10.20.0.162
+connectivitycheck.gstatic.com    10.20.0.162
+captive.apple.com                10.20.0.162
+www.google.com                   10.20.0.162
+--- hora (chrony) y clientes
+Reference ID    : C8A007C4 (200.160.7.196)
+Stratum         : 2
+Leap status     : Normal
+Hostname                      NTP   Drop Int IntL Last     Cmd   Drop Int  Last
+===============================================================================
+10.20.0.161                    60      0   7   -   113       0      0   -     -
+localhost                       0      0   -   -     -       1      0   -    10
