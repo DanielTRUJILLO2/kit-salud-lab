@@ -1,8 +1,15 @@
 {
   "categorias": [
-    { "id": "salud", "nombre": "Salud", "descripcion": "Cuidar la salud de la familia" },
-    { "id": "educacion", "nombre": "Educación", "descripcion": "Aprender a cualquier edad" },
-    { "id": "ocio", "nombre": "Ocio", "descripcion": "Videos y cuentos para disfrutar" }
+    {
+      "id": "salud",
+      "nombre": "Salud",
+      "descripcion": "Cuidar la salud de la familia"
+    },
+    {
+      "id": "educacion",
+      "nombre": "Educación",
+      "descripcion": "Aprender a cualquier edad"
+    }
   ],
   "contenidos": [
     {
@@ -12,7 +19,21 @@
       "descripcion": "Enfermedades, síntomas y cuidados",
       "url": "http://biblioteca.salud.movil/content/wikipedia_es_medicine_maxi_2026-07/",
       "icono": "libro",
-      "palabras": ["enfermedad", "síntoma", "fiebre", "dengue", "diarrea", "embarazo", "vacuna", "medicamento", "tos", "dolor", "infección", "primeros auxilios", "wikipedia"]
+      "palabras": [
+        "enfermedad",
+        "síntoma",
+        "fiebre",
+        "dengue",
+        "diarrea",
+        "embarazo",
+        "vacuna",
+        "medicamento",
+        "tos",
+        "dolor",
+        "infección",
+        "primeros auxilios",
+        "wikipedia"
+      ]
     },
     {
       "id": "videos-salud",
@@ -21,16 +42,17 @@
       "descripcion": "Lavado de manos, vacunas y lactancia",
       "url": "http://videos.salud.movil/",
       "icono": "video",
-      "palabras": ["video", "lavado de manos", "manos", "vacunas", "vacunación", "lactancia", "bebé", "higiene", "prevención"]
-    },
-    {
-      "id": "guias-salud",
-      "categoria": "salud",
-      "titulo": "Guías de salud",
-      "descripcion": "Documentos para leer y descargar",
-      "url": "http://documentos.salud.movil/salud/",
-      "icono": "documento",
-      "palabras": ["guía", "documento", "pdf", "salud", "descargar", "leer", "cartilla", "folleto"]
+      "palabras": [
+        "video",
+        "lavado de manos",
+        "manos",
+        "vacunas",
+        "vacunación",
+        "lactancia",
+        "bebé",
+        "higiene",
+        "prevención"
+      ]
     },
     {
       "id": "prerregistro",
@@ -39,7 +61,17 @@
       "descripcion": "Llene sus datos mientras espera",
       "url": "https://registro.salud.movil/",
       "icono": "formulario",
-      "palabras": ["registro", "formulario", "consulta", "cita", "datos", "turno", "paciente", "atención", "ficha"]
+      "palabras": [
+        "registro",
+        "formulario",
+        "consulta",
+        "cita",
+        "datos",
+        "turno",
+        "paciente",
+        "atención",
+        "ficha"
+      ]
     },
     {
       "id": "enciclopedia-ninos",
@@ -48,7 +80,19 @@
       "descripcion": "Artículos fáciles de leer",
       "url": "http://biblioteca.salud.movil/content/vikidia_es_all_maxi_2026-09/",
       "icono": "libro",
-      "palabras": ["niños", "niñas", "enciclopedia", "artículos", "fácil", "aprender", "tarea", "escuela", "animales", "historia", "vikidia"]
+      "palabras": [
+        "niños",
+        "niñas",
+        "enciclopedia",
+        "artículos",
+        "fácil",
+        "aprender",
+        "tarea",
+        "escuela",
+        "animales",
+        "historia",
+        "vikidia"
+      ]
     },
     {
       "id": "simulaciones",
@@ -57,34 +101,18 @@
       "descripcion": "Experimentos interactivos de física, química y matemáticas",
       "url": "http://biblioteca.salud.movil/content/phet_es_all_2026-08/",
       "icono": "ciencia",
-      "palabras": ["ciencia", "física", "química", "matemáticas", "experimento", "simulación", "laboratorio", "interactivo", "electricidad", "phet"]
-    },
-    {
-      "id": "documentos-educativos",
-      "categoria": "educacion",
-      "titulo": "Documentos educativos",
-      "descripcion": "Material para leer y descargar",
-      "url": "http://documentos.salud.movil/educacion/",
-      "icono": "documento",
-      "palabras": ["educación", "documento", "pdf", "material", "lectura", "estudiar", "clase", "libro", "guía"]
-    },
-    {
-      "id": "videos-ocio",
-      "categoria": "ocio",
-      "titulo": "Videos y cuentos",
-      "descripcion": "Animaciones y fábulas para toda la familia",
-      "url": "http://videos.salud.movil/",
-      "icono": "video",
-      "palabras": ["video", "cuento", "cuentos", "animación", "fábula", "familia", "niños", "entretenimiento", "dibujos"]
-    },
-    {
-      "id": "documentos-ocio",
-      "categoria": "ocio",
-      "titulo": "Documentos de ocio",
-      "descripcion": "Cuentos y lecturas",
-      "url": "http://documentos.salud.movil/ocio/",
-      "icono": "cuento",
-      "palabras": ["cuento", "lectura", "leer", "libro", "historia", "pdf", "documento", "ocio", "entretenimiento"]
+      "palabras": [
+        "ciencia",
+        "física",
+        "química",
+        "matemáticas",
+        "experimento",
+        "simulación",
+        "laboratorio",
+        "interactivo",
+        "electricidad",
+        "phet"
+      ]
     }
   ]
 }
