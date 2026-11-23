@@ -27,12 +27,16 @@ Los archivos de esta carpeta tienen la misma ruta que en la Pi (`etc/...` es `/e
 | Detección de Internet | ✅ | `kit-internet.timer` cada 30 s escribe `con` o `sin` en `/run/kit-internet/modo` (dos fallos seguidos) |
 | Proxy Squid | ✅ | `etc/squid/squid.conf`. 3128 explícito y 3129 intercept en `10.20.0.162`; caché de 512 MB en RAM y 16 GiB en el LV `squid`. El `REDIRECT` 80 → 3129 está en `/etc/ufw/before.rules`. `kit-squid-modo` pone `offline_mode` según el modo. El `netwatch` del MikroTik lo ve `up` |
 | Portal y contenido (nginx) | ✅ / ⏳ | `etc/nginx/sites-available/kitsalud`. El portal por categorías (carpeta `interfaz/`) responde en `portal.salud.movil`, `portal.hub.lan` y la IP; `documentos.salud.movil` con listado por carpetas. `biblioteca` y `videos` muestran un aviso hasta que haya contenido |
+| DNS sin Internet | ✅ | `kit-dns-modo` (`kit-dns-modo.path`): con modo `sin`, `/etc/dnsmasq.d/zz-sin-internet.conf` responde cualquier nombre externo con la Pi y nginx lo redirige (302) al portal, así el celular muestra "Iniciar sesión en la red". Probado con Android e iPhone |
+| Contenido de ejemplo | ✅ | `contenido-ejemplo/` del repositorio copiado a `/srv/medios/documentos` (20 PDF, índices por categoría con miniaturas, sitio del ciclo del agua) y `/srv/medios/videos` (5 MP4). Mientras no esté Jellyfin, nginx sirve los videos directamente con rangos de bytes |
+| Purga con cuotas | ✅ | `kit-purga` con `/etc/kitsalud/purga.conf` (cuota y antigüedad por categoría; salud nunca se purga; `APLICAR=no` = simulación) y `kit-purga.timer` diario a las 3:15. Probado: simulación y borrado real de un PDF de 400 días |
+| Portal de salud con usuario | ✅ | Cambio en el MikroTik (23/11, aprobado): el walled garden `contenido local sin iniciar sesion` quedó con `server=hotspot-publica`. En `Hub-Salud` hay que iniciar sesión antes de ver cualquier cosa, también sin Internet. Para volver atrás: `/ip hotspot walled-garden ip set [find comment="contenido local sin iniciar sesion"] !server` |
+| Biblioteca (Kiwix) | ✅ | Wikipedia Médica, Vikidia y PhET (los mismos ZIM y sumas de Plataformas, 860 MB) descargados en el PC de administración y copiados a `/srv/medios/zim`; `kiwix.service` (kiwix-tools 3.5) con `library.xml` en `127.0.0.1:8090`. nginx deja relativas las redirecciones de Kiwix (`proxy_redirect`). Confirmadas las URL del portal (`/content/<archivo sin .zim>/`) y la búsqueda en los tres libros (`/search?pattern=`) |
 | Firewall local (ufw) | ✅ | Reglas que ya tenía: SSH solo desde la VLAN 10, DNS, DHCP, NTP, 80/443 y Squid desde `10.20.0.0/24`. Se quitó la del portátil del otro grupo |
 
 ## Pendiente (necesita Internet en la Starlink)
 
-- Biblioteca: descargar los ZIM (`contenido.yml`) a `/srv/medios/zim` y el servicio `kiwix-serve` en `127.0.0.1:8090`.
-- Videos: Jellyfin (Docker o paquete) en `127.0.0.1:8096` y los videos de `contenido.yml`.
+- Videos: Jellyfin (Docker o paquete) en `127.0.0.1:8096`; mientras tanto nginx sirve los MP4.
 - Prerregistro: Docker con PostgreSQL y la app de formularios, y HTTPS para `registro.salud.movil` con la CA del kit.
 - `apt update` y actualizaciones.
 

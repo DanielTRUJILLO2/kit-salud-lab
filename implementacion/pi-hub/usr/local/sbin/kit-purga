@@ -1,0 +1,59 @@
+#!/bin/bash
+# Kit de salud móvil: purga del contenido viejo con cuotas por categoría.
+# Lee /etc/kitsalud/purga.conf. Por cada carpeta:
+#   1. borra los archivos de contenido más viejos que su antigüedad máxima
+#   2. si sigue pasando su cuota, borra los más viejos hasta bajar al 90 %
+# y al final informa el uso de cada carpeta. Con APLICAR=no (o --simular) solo
+# dice qué borraría. Cada acción queda en el journal (kit-purga).
+#   kit-purga             según purga.conf
+#   kit-purga --simular   nunca borra
+#   kit-purga --aplicar   borra aunque purga.conf diga APLICAR=no
+#   kit-purga --informe   solo el uso de cada categoría
+set -u
+CONF=/etc/kitsalud/purga.conf
+APLICAR=$(sed -n 's/^APLICAR=//p' "$CONF" 2>/dev/null)
+[ "${1:-}" = --simular ] && APLICAR=no
+[ "${1:-}" = --aplicar ] && APLICAR=si
+SOLO_INFORME=$([ "${1:-}" = --informe ] && echo si || echo no)
+TIPOS='.*\.\(pdf\|epub\|mp4\|webm\|mkv\|mp3\|m4a\|ogg\|zip\)$'
+borrados=0; liberado=0
+
+decir() { echo "$*"; logger -t kit-purga "$*"; }
+
+borrar() {  # borrar <archivo> <motivo>
+  local tam; tam=$(stat -c %s "$1")
+  if [ "$APLICAR" = si ]; then rm -f -- "$1" && decir "Borrado ($2): $1"
+  else decir "Se borraría ($2): $1"; fi
+  borrados=$((borrados + 1)); liberado=$((liberado + tam))
+}
+
+uso_bytes() { find "$1" -maxdepth 1 -type f -iregex "$TIPOS" -printf '%s\n' 2>/dev/null | awk '{s+=$1} END {print s+0}'; }
+
+[ "$SOLO_INFORME" = si ] || decir "Inicio ($([ "$APLICAR" = si ] && echo 'aplicando' || echo 'simulación'))"
+while read -r ruta cuota edad; do
+  case "$ruta" in ''|\#*|APLICAR=*) continue ;; esac
+  [ -d "$ruta" ] || continue
+  limite=$((cuota * 1024 * 1024 * 1024))
+  if [ "$SOLO_INFORME" = no ]; then
+    # 1. Antigüedad (solo los archivos de contenido de esa carpeta, sin subcarpetas)
+    if [ "$edad" -gt 0 ]; then
+      while IFS= read -r f; do borrar "$f" "más de $edad días"; done < <(find "$ruta" -maxdepth 1 -type f -iregex "$TIPOS" -mtime +"$edad")
+    fi
+    # 2. Cuota: del más viejo al más nuevo hasta bajar al 90 %
+    uso=$(uso_bytes "$ruta")
+    if [ "$uso" -gt "$limite" ]; then
+      meta=$((limite * 9 / 10))
+      while IFS= read -r linea; do
+        [ "$uso" -le "$meta" ] && break
+        f=${linea#* }; tam=$(stat -c %s "$f")
+        borrar "$f" "cuota de $cuota GB"; uso=$((uso - tam))
+      done < <(find "$ruta" -maxdepth 1 -type f -iregex "$TIPOS" -printf '%T@ %p\n' | sort -n)
+    fi
+  fi
+  uso=$(uso_bytes "$ruta")
+  printf '%-36s %8.1f MB de %3d GB (%5.2f %%)  edad máx.: %s\n' "$ruta" "$(echo "$uso" | awk '{print $1/1048576}')" "$cuota" \
+    "$(awk -v u="$uso" -v l="$limite" 'BEGIN {print 100*u/l}')" "$([ "$edad" -gt 0 ] && echo "$edad días" || echo 'sin límite')"
+done < "$CONF"
+printf '%-36s %8s (nunca se purga)\n' /srv/medios/documentos/salud "$(du -sh /srv/medios/documentos/salud 2>/dev/null | cut -f1)"
+df -h /srv/medios | tail -1 | awk '{print "Volumen de medios: " $3 " usados de " $2 " (" $5 ")"}'
+[ "$SOLO_INFORME" = si ] || decir "Fin: $borrados archivos, $(awk -v b="$liberado" 'BEGIN {printf "%.1f", b/1048576}') MB $([ "$APLICAR" = si ] && echo liberados || echo 'que se liberarían')"

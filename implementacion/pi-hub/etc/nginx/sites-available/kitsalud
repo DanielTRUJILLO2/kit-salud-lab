@@ -49,6 +49,9 @@ server {
 	location / {
 		proxy_pass http://127.0.0.1:8090;
 		proxy_set_header Host $host;
+		# Kiwix redirige a la portada de cada libro con una URL absoluta hacia la
+		# IP; se deja relativa para que el celular siga en biblioteca.salud.movil
+		proxy_redirect ~^https?://[^/]+/ /;
 		proxy_intercept_errors on;
 		error_page 502 503 504 = @sin_biblioteca;
 	}

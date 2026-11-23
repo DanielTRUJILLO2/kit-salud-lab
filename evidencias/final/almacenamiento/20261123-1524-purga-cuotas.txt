@@ -1,0 +1,34 @@
+# Purga del contenido viejo con cuotas por categoría (kit-purga) en la Pi
+# Fecha: 2026-11-23 15:24:23 -0500
+
+--- configuración
+/srv/medios/documentos/educacion    40        0
+/srv/medios/documentos/ocio         20        365
+/srv/medios/documentos/ocio/videos  20        365
+/srv/medios/videos/comunidad        80        365
+APLICAR=no
+
+--- uso por categoría
+/srv/medios/documentos/educacion          0.6 MB de  40 GB ( 0.00 %)  edad máx.: sin límite
+/srv/medios/documentos/ocio               0.6 MB de  20 GB ( 0.00 %)  edad máx.: 365 días
+/srv/medios/documentos/ocio/videos        0.1 MB de  20 GB ( 0.00 %)  edad máx.: 365 días
+/srv/medios/videos/comunidad              0.1 MB de  80 GB ( 0.00 %)  edad máx.: 365 días
+/srv/medios/documentos/salud             1.5M (nunca se purga)
+Volumen de medios: 3.8M usados de 295G (1%)
+
+--- registro de la prueba (simulación y borrado de un PDF de hace 400 días)
+Nov 23 15:24:14 kit01 kit-purga[12484]: Inicio (simulación)
+Nov 23 15:24:14 kit01 kit-purga[12498]: Se borraría (más de 365 días): /srv/medios/documentos/ocio/prueba-purga-vieja.pdf
+Nov 23 15:24:15 kit01 kit-purga[12542]: Fin: 1 archivos, 0.1 MB que se liberarían
+Nov 23 15:24:15 kit01 kit-purga[12550]: Inicio (aplicando)
+Nov 23 15:24:15 kit01 kit-purga[12565]: Borrado (más de 365 días): /srv/medios/documentos/ocio/prueba-purga-vieja.pdf
+Nov 23 15:24:15 kit01 kit-purga[12609]: Fin: 1 archivos, 0.1 MB liberados
+
+--- timer
+Tue 2026-11-24 03:23:16 -05 11h - - kit-purga.timer kit-purga.service
+
+--- volúmenes del disco de datos
+  LV     VG    Attr       LSize   Pool Origin Data%  Meta%  Move Log Cpy%Sync Convert
+  bd     kitvg -wi-ao----  20.00g                                                    
+  medios kitvg -wi-ao---- 300.00g                                                    
+  squid  kitvg -wi-ao----  20.00g                                                    

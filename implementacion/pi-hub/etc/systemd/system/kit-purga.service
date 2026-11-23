@@ -1,0 +1,9 @@
+[Unit]
+Description=Purga del contenido viejo con cuotas por categoría
+RequiresMountsFor=/srv/medios
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kit-purga
+Nice=10
+IOSchedulingClass=idle

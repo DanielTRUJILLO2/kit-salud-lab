@@ -1,0 +1,11 @@
+# Kit de salud móvil: purga diaria del contenido viejo (madrugada, poco uso)
+[Unit]
+Description=Purga diaria del contenido viejo
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

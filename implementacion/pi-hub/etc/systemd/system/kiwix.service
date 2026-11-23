@@ -1,0 +1,20 @@
+# Kit de salud móvil: biblioteca sin conexión (kiwix-serve de kiwix-tools).
+# Sirve los ZIM de /srv/medios/zim (biblioteca en library.xml) solo en
+# 127.0.0.1:8090; nginx la publica como biblioteca.salud.movil. Con
+# --monitorLibrary, al agregar un ZIM a library.xml se publica sin reiniciar.
+[Unit]
+Description=Kiwix - biblioteca sin conexion
+After=network-online.target
+RequiresMountsFor=/srv/medios
+
+[Service]
+ExecStart=/usr/bin/kiwix-serve --library --monitorLibrary --address=127.0.0.1 --port=8090 /srv/medios/zim/library.xml
+DynamicUser=yes
+ReadOnlyPaths=/srv/medios
+ProtectSystem=strict
+ProtectHome=yes
+Restart=on-failure
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

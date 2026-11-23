@@ -1,0 +1,38 @@
+# Biblioteca sin conexión (Kiwix) en la Pi: libros, enlaces del portal y búsqueda
+# Fecha: 2026-11-23 15:27:33 -0500 · sin Internet en la Starlink; ZIM descargados en el PC de administración y copiados a la Pi
+
+--- archivos y sumas
+total 858M
+-rw-r--r-- 1 root     root      15K Nov 23 15:26 library.xml
+-rw-r--r-- 1 kitsalud kitsalud 105M Nov 23 15:26 phet_es_all_2026-08.zim
+-rw-r--r-- 1 kitsalud kitsalud 128M Nov 23 15:26 vikidia_es_all_maxi_2026-09.zim
+-rw-r--r-- 1 kitsalud kitsalud 627M Nov 23 15:26 wikipedia_es_medicine_maxi_2026-07.zim
+01edd09e5e98d51dd8e5d2caa92f55c843edc15bb6162cd3b045614b1335d952  phet_es_all_2026-08.zim
+3aedb556f184d1f0a3dbfb537c3998bea871377325beb581d1fead16d718052c  vikidia_es_all_maxi_2026-09.zim
+b10f64c549f1c58531452f76f2add2497235b3fc73e36c9df446292642883d7c  wikipedia_es_medicine_maxi_2026-07.zim
+--- servicio
+active
+127.0.0.1:8090
+--- libros publicados
+id:		5a044045-b54b-451a-0481-a9b053542507
+path:		/srv/medios/zim/phet_es_all_2026-08.zim
+title:		Simulaciones interactivas de PhET
+name:		phet_es_all
+id:		6f0eadef-2def-7e75-2f5a-3b51ed9dd98b
+path:		/srv/medios/zim/wikipedia_es_medicine_maxi_2026-07.zim
+title:		Wikipedia Médica
+name:		wikipedia_es_medicine
+id:		c3c33ffa-d625-0c48-1528-fc7ec666e94d
+path:		/srv/medios/zim/vikidia_es_all_maxi_2026-09.zim
+title:		Vikidia
+name:		vikidia_es_all
+
+--- enlaces del portal (desde el PC, como un celular)
+/content/wikipedia_es_medicine_maxi_2026-07/     HTTP/1.1 302 Found Location: /content/wikipedia_es_medicine_maxi_2026-07/Wikiproyecto%3AMedicina/Open_Textbook_of_Medicine 
+/content/vikidia_es_all_maxi_2026-09/            HTTP/1.1 302 Found Location: /content/vikidia_es_all_maxi_2026-09/Vikidia%3APortada 
+/content/phet_es_all_2026-08/                    HTTP/1.1 302 Found Location: /content/phet_es_all_2026-08/index.html 
+
+--- búsqueda de texto completo en los tres libros
+dengue   Results 1-25 of 227
+fiebre   Results 1-25 of 1
+vacuna   Results 1-25 of 1
