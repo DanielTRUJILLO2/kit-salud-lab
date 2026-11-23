@@ -1,19 +1,24 @@
 #!/bin/bash
 # Kit de salud móvil: DNS según haya o no Internet (/run/kit-internet/modo).
-#  - sin: cualquier nombre externo responde con la Pi (10.20.0.162). Así el celular
-#    llega al menú del kit en vez de quedarse esperando, y su prueba de conexión
-#    (connectivitycheck, captive.apple.com) abre el portal sola. Los nombres del
-#    kit (salud.movil, hub.lan) tienen su propia regla y no cambian.
+#  - sin: cualquier nombre externo responde con 192.0.2.1 (TEST-NET-1, RFC 5737:
+#    nunca existe en Internet). Así el celular no se queda esperando: su prueba de
+#    conexión (connectivitycheck, captive.apple.com) hace HTTP a esa IP y el
+#    Hotspot del MikroTik la intercepta y muestra SU página de inicio de sesión
+#    (prueba gratis en la pública, usuario en la de salud, y luego el tiempo).
+#    No se usa la IP de la Pi porque está en el walled garden: con ella la prueba
+#    llegaba directo al menú y el login del Hotspot nunca aparecía. Los nombres
+#    del kit (salud.movil, hub.lan) tienen su propia regla y no cambian.
 #  - con: se quita la regla y los nombres se resuelven normalmente.
-# Solo reinicia dnsmasq cuando el modo cambia.
+# Solo reinicia dnsmasq cuando el modo cambia (o cuando cambia la regla).
 set -u
 REGLA=/etc/dnsmasq.d/zz-sin-internet.conf
+DESTINO=192.0.2.1
 modo=$(cat /run/kit-internet/modo 2>/dev/null || echo con)
 
 if [ "$modo" = sin ]; then
-  [ -f "$REGLA" ] && exit 0
-  printf '# Lo escribe kit-dns-modo: sin Internet, todo nombre externo va al portal del kit\naddress=/#/10.20.0.162\n' > "$REGLA"
-  logger -t kit-dns-modo "Sin Internet: los nombres externos responden con el portal del kit"
+  grep -q "address=/#/$DESTINO" "$REGLA" 2>/dev/null && exit 0
+  printf '# Lo escribe kit-dns-modo: sin Internet, todo nombre externo va a una IP que intercepta el Hotspot\naddress=/#/%s\n' "$DESTINO" > "$REGLA"
+  logger -t kit-dns-modo "Sin Internet: los nombres externos van al login del Hotspot ($DESTINO)"
 else
   [ -f "$REGLA" ] || exit 0
   rm -f "$REGLA"

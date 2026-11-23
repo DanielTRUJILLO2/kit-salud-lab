@@ -1,0 +1,21 @@
+# Proxy Squid con Internet real (Starlink intermitente): MISS y luego HIT
+# Fecha: 2026-11-23 16:34:20 -0500
+
+--- modo: Internet=con; offline_mode off
+--- cambios de modo de hoy (Starlink intermitente)
+Nov 23 14:02:09 kit01 kit-internet[8715]: Modo sin
+Nov 23 15:16:55 kit01 kit-internet[11608]: Modo con
+Nov 23 15:18:09 kit01 kit-internet[11711]: Modo sin
+Nov 23 15:19:45 kit01 kit-internet[11823]: Modo con
+Nov 23 15:22:09 kit01 kit-internet[12144]: Modo sin
+Nov 23 15:54:20 kit01 kit-internet[14837]: Modo con
+Nov 23 15:55:30 kit01 kit-internet[14938]: Modo sin
+Nov 23 16:31:25 kit01 kit-internet[17015]: Modo con
+
+--- access.log (primera petición MISS, segunda HIT desde la memoria)
+1795469649.019    296 10.20.0.0 TCP_MISS/200 53929 GET http://deb.debian.org/debian/pool/main/h/hello/hello_2.10-3_amd64.deb - HIER_DIRECT/151.101.2.132 application/vnd.debian.binary-package
+1795469650.044      0 10.20.0.0 TCP_MEM_HIT/200 53930 GET http://deb.debian.org/debian/pool/main/h/hello/hello_2.10-3_amd64.deb - HIER_NONE/- application/vnd.debian.binary-package
+
+--- informe de la caché
+2026/11/23 16:34:20| Processing Configuration File: /etc/squid/squid.conf (depth 0)
+2026/11/23 16:34:20| Starting Authentication on port 10.20.0.162:3129
