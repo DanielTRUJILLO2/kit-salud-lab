@@ -91,7 +91,7 @@ Scripts que ejecutan cada paso: `../lab/`.
 | C4 aplicada en kit-edge (`interface: 127.0.0.1` y `::1`) | `dig @127.0.0.1` y `dig @::1` responden | `29_paso12_kit-edge_C4_NAT44.txt`, `capturas/E34.png` |
 | NAT44 en kit-edge (tabla `ip nat`, masquerade por eth1; forward de VLAN 10, 30 y 99 hacia eth1) | cliente-com sale a Internet (HTTP 200) y `pacientes` sigue bloqueado | `capturas/E34.png`, `E35.png` |
 | `cliente-cli` (VLAN 10, puerto 2225), clon de cliente-com con C2 y C3 | 10.77.10.174, SLAAC y ruta /48; llega a `pacientes` por IPv4 e IPv6 | `30_…`, `31_prueba_clinica_cliente-cli.txt`, `E36.png` a `E39.png` |
-| Guía corregida (C1 a C4, NAT44, cliente-cli, historial de cambios) | `guia-laboratorio-T04.md` (original en `guia-laboratorio-T04.original.md`) | |
+| Guía corregida (C1 a C4, NAT44, cliente-cli, historial de cambios) | `docs/guia-laboratorio-T04.md` (original en `docs/guia-laboratorio-T04.original.md`) | |
 
 ## 8. Servicios del 12/11/2026 (en orden de prioridad)
 

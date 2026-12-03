@@ -4,7 +4,7 @@
 
 Kit móvil de atención primaria en salud · 2026-2 · Fases 1 a 3 del trabajo final (antes de implementar).
 
-> **Estado de este documento.** Es un análisis y una propuesta. Nada de lo que aparece en la sección 4 como "por implementar" está hecho todavía. Lo marcado como "verificado" lo está según la evidencia de los repositorios (`workspace-main/contexto/estado.md`, `docs-main/evidencias/` y `kit-salud-lab-t04/evidencias/`), no por una prueba nueva hecha hoy.
+> **Estado de este documento.** Es un análisis y una propuesta. Nada de lo que aparece en la sección 4 como "por implementar" está hecho todavía. Lo marcado como "verificado" lo está según la evidencia de los repositorios (`workspace-main/contexto/estado.md`, `docs-main/evidencias/` y `kit-salud-lab/evidencias/`), no por una prueba nueva hecha hoy.
 
 ---
 
@@ -14,7 +14,7 @@ Kit móvil de atención primaria en salud · 2026-2 · Fases 1 a 3 del trabajo f
 
 | Carpeta | Qué es | Relación con Infra II |
 |---|---|---|
-| `kit-salud-lab-t04` | Repositorio de **Infra II**: primera entrega (PDF, 38 páginas), laboratorio virtual **T04** (guía, 5 VMs en VirtualBox, 44 registros y 53 capturas, informe DOCX) | Diseño de referencia y prueba de concepto de red, firewall, NAT, NTP y **Squid** |
+| `kit-salud-lab` | Repositorio de **Infra II**: primera entrega (PDF, 38 páginas), laboratorio virtual **T04** (guía, 5 VMs en VirtualBox, 44 registros y 53 capturas, informe DOCX) | Diseño de referencia y prueba de concepto de red, firewall, NAT, NTP y **Squid** |
 | `docs-main` | Documento de arquitectura de Plataformas (fuente de la verdad), diagramas draw.io, guías de despliegue y operación, pruebas P01–P13 con scripts y evidencias, plan de respaldo, matriz de seguridad, guion de sustentación | La documentación del kit real; la reutilizamos y la citamos |
 | `network-main` | Red de kit01: netplan, nftables, Kea DHCPv4/v6, radvd, **portal cautivo propio**, `kit-vecinos`, configuración de sw01 (MikroTik) y ap01 (TP-Link) | Es la parte de "red y borde" que la primera entrega asignaba a Infra II |
 | `platform-main` | Ansible (inventario `kit` y `lab`, 22 playbooks), libvirt, BIND9 (con RPZ sin Internet), Chrony, NUT, CA interna, Samba AD, backups restic, publicación de contenido | Base del servidor y automatización; aquí van los playbooks nuevos |
@@ -227,7 +227,7 @@ Hoy es 19/11; la sustentación es el 3/12. Hay 9 días hábiles. Cada actividad 
 | 6 | **Purga y cuotas de contenido**: script en clinica01 con cuotas por categoría y edad máxima; nunca toca `salud` ni los ZIM del rol; modo simulación por defecto; timer diario | Rúbrica F3 almacenamiento, nivel 5 | Nuevo rol `platform-main/ansible/roles/purga_contenido/`, variables en `contenido.yml`, `playbooks/clinica01.yml` | Con una cuota pequeña de prueba, `--simular` lista lo que borraría; en modo real borra el más antiguo y la publicación lo quita de comunidad01 | Salida del script, journal, `du -sh` antes y después | 26–27/11 |
 | 7 | **Precarga y métricas de Squid**: lista corta de URL HTTP (variable, la llenan ustedes), timer que solo corre con Internet; script de reporte con tasa de aciertos por petición y por byte desde `access.log` | Rúbrica F2 nivel 5 y Tabla 24 de la primera entrega | En el rol `kit01_squid`: `kit-squid-precarga.j2`, `kit-squid-informe.j2` | `kit-squid-informe` muestra HIT % > 0 tras la precarga | Salida del informe | 27/11 |
 | 8 | **Optimización y evidencia del SO**: `noatime,nofail` del LV de Squid, `fstrim.timer` activo, rotación de logs de Squid, límites de memoria | Rúbrica F2 instalación | En el rol `kit01_squid` y README | `findmnt /var/spool/squid`, `systemctl status fstrim.timer` | Salidas | 27/11 |
-| 9 | **Documento técnico final** y **guion de sustentación** | Entregables | `kit-salud-lab-t04/final/Documento_Final_Infra_II.md` (+ DOCX), `kit-salud-lab-t04/final/guion-sustentacion.md` | Revisión del equipo; solo se marca como probado lo que tenga evidencia | — | 28/11–1/12 |
+| 9 | **Documento técnico final** y **guion de sustentación** | Entregables | `kit-salud-lab/final/Documento_Final_Infra_II.md` (+ DOCX), `kit-salud-lab/final/guion-sustentacion.md` | Revisión del equipo; solo se marca como probado lo que tenga evidencia | — | 28/11–1/12 |
 | 10 | **Prueba general y ensayo**: P1–P13 de Plataformas + pruebas nuevas S1–S5 (proxy, offline, documentos, portal, purga) | Que nada se haya roto | Scripts en `docs-main/pruebas/scripts/` (se suman los de Squid) | Todo en verde; `verificar-flujos.yml` OK | Registros de salida | 1–2/12 |
 
 ### Prioridad 3 · Si queda tiempo

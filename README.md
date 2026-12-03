@@ -1,43 +1,64 @@
 # Kit móvil de atención primaria en salud · Infraestructura II
 
-Infraestructura II · Proyecto Final 2026-2 · Universidad Icesi
+Infraestructura II · Proyecto Final 2026-2 · Universidad Icesi · Adri, Daniel y Angy
 
-Repositorio de Infraestructura II del kit móvil de atención primaria: la primera entrega (diseño), el laboratorio virtual T04 y la **entrega final**, en la que el kit se monta sobre una **Raspberry Pi 5 con un disco de 1 TB**, con el switch MikroTik CCR2004 y el punto de acceso TP-Link TL-WA801ND. La plataforma que se despliega es la del proyecto de Plataformas I (repositorios `network`, `platform`, `apps`, `observability` y `docs`).
+Kit de red para una brigada de salud en zona rural, donde Internet llega por satélite y va y viene. Tiene dos grupos de usuarios, **personal de salud** y **comunidad**. Cada uno tiene su propia red y su propio portal cautivo, con salida a Internet limitada por grupo. Un proxy local guarda lo que ya se descargó. Además, el kit sirve desde una Raspberry Pi guías de salud, una biblioteca médica y videos que siguen funcionando cuando no hay Internet.
 
-## Estructura
+## Entregables
+
+| Entregable | Dónde |
+|---|---|
+| Informe final | [`docs/informe-final/`](docs/informe-final/) (PDF y Markdown, con figuras) |
+| Video de sustentación | https://youtu.be/J700Pr16jac |
+| Evidencias del kit montado | [`evidencias/final/`](evidencias/final/) |
+| Configuración aplicada en el kit | [`implementacion/pi-hub/`](implementacion/pi-hub/) (Raspberry Pi) y [`implementacion/mikrotik-hub/`](implementacion/mikrotik-hub/) (MikroTik) |
+
+## El kit
+
+| Equipo | Función |
+|---|---|
+| Raspberry Pi 5 (8 GB), Ubuntu 24.04, disco USB 3 de 465,8 GB en LVM | Servidor: DHCP y DNS (dnsmasq), hora (chrony), proxy Squid, portal y contenido (nginx), biblioteca Kiwix, detección de Internet y purga de contenido |
+| MikroTik CCR2004-16G-2S+ | Router: VLAN, Hotspot (portal cautivo) por grupo, firewall entre VLAN, relay DHCP hacia la Pi, colas de ancho de banda y desvío del tráfico web a Squid |
+| TP-Link TL-WA801ND | Punto de acceso con una red Wi-Fi por grupo |
+| Starlink Mini | Salida a Internet |
+
+| Red | VLAN | Segmento | Acceso |
+|---|---|---|---|
+| Administración | 10 | `10.20.0.160/28` | PC de administración; SSH con llave |
+| `Hub-Salud` | 20 | `10.20.0.128/27` | Usuario por persona; cola con prioridad (3/10 Mb/s) |
+| `Hub-Publica` | 30 | `10.20.0.0/25` | Prueba gratis de 2 horas; 2 Mb/s de bajada por persona |
+
+## Resultados
+
+| Prueba | Resultado | Evidencia |
+|---|---|---|
+| Portal cautivo por grupo | Se abre solo en Android e iPhone, con y sin Internet | Video (4 pruebas), `evidencias/final/celular/` |
+| DHCP y DNS por relay | Los celulares de las VLAN 20 y 30 reciben dirección de la Pi | `evidencias/final/red/` |
+| Proxy Squid | Segunda petición servida desde la caché: MISS 296 ms → HIT 0 ms | `evidencias/final/squid/` |
+| Modo sin Internet | Cambio automático: el DNS lleva al portal y Squid sirve lo guardado | `evidencias/final/squid/` |
+| Biblioteca sin Internet | Tres libros Kiwix; "dengue" da 227 resultados | `evidencias/final/biblioteca/` |
+| Ancho de banda de la red pública | 1,9 Mb/s medidos con el límite de 2 Mb/s | `evidencias/final/celular/` |
+| Purga con cuotas | `kit-purga` por categoría con timer diario | `evidencias/final/almacenamiento/` |
+
+## Estructura del repositorio
 
 | Ruta | Qué hay |
 |---|---|
-| **`informe-final/`** | **Informe final entregado** (Word y Markdown, con figuras). Video de sustentación: https://youtu.be/J700Pr16jac |
-| **`final/`** | **Entrega final**: diagnóstico, especificación de despliegue en la Raspberry Pi, implementación, encargos. Empezar por [`final/README.md`](final/README.md) |
-| **`implementacion/`** | Archivos de configuración, Ansible y pruebas creados o cambiados para la entrega final, con la misma ruta que en los repositorios del kit, y `aplicar.sh` para copiarlos. Ver [`implementacion/README.md`](implementacion/README.md) |
-| **`interfaz/`** | **Espacio para la interfaz del portal** (actividad 5): punto de partida con las páginas actuales y carpeta de capturas. Ver [`interfaz/README.md`](interfaz/README.md) |
-| `evidencias/final/` | Evidencias de la entrega final, por tema (Raspberry Pi, Squid, documentos, portal, pruebas) |
-| `Primera_Entrega_Infraestructura_II_Adri_Daniel_Angy.pdf` | Informe de la primera entrega (diseño de referencia) |
-| `cambios_informe_primera_entrega.md` | Cambios a la primera entrega que salieron del laboratorio T04 |
-| `Informe_Laboratorio_T04_con_capturas.docx` | Informe del laboratorio T04 con 53 evidencias |
-| `guia-laboratorio-T04.md` | Guía del laboratorio con las correcciones C1 a C5 (`.original.md`: como se recibió) |
-| `repo/` | Configuraciones finales de cada VM del laboratorio T04, sin contraseñas |
-| `lab/` | Scripts del laboratorio T04 (pasos, pruebas y capturas) |
-| `evidencias/` | Registros y capturas del laboratorio T04 (`RESUMEN.md`, `capturas/`) |
-| `informe/generar_informe.js` | Generador del informe del laboratorio en Word |
+| `docs/informe-final/` | Informe final (PDF y Markdown) y sus figuras |
+| `docs/` | Primera entrega, cambios que salieron del laboratorio T04, guía e informe del laboratorio |
+| `implementacion/pi-hub/` | Configuración de la Raspberry Pi, con la misma ruta que en el equipo (`etc/…`, `usr/local/sbin/…`) |
+| `implementacion/mikrotik-hub/` | Páginas del Hotspot y registro de cambios del MikroTik |
+| `implementacion/network`, `platform`, `apps` | Roles de Ansible adaptados de Plataformas I. Ver [`implementacion/README.md`](implementacion/README.md) |
+| `interfaz/` | Portal por categorías (Salud, Educación, Ocio) con búsqueda local. Ver [`interfaz/README.md`](interfaz/README.md) |
+| `contenido-ejemplo/` | PDF, índices por categoría, sitio educativo y videos de ejemplo |
+| `evidencias/final/` | Evidencias del kit montado, por tema (Pi, red, MikroTik, Squid, portal, biblioteca, almacenamiento, celular) |
+| `final/` | Documentos de trabajo de la entrega final: diagnóstico, especificación, guion del video y evaluación frente a la rúbrica. Ver [`final/README.md`](final/README.md) |
+| `repo/`, `lab/`, `evidencias/` | Laboratorio virtual T04: configuraciones de cada VM, scripts, registros y capturas (`evidencias/RESUMEN.md`) |
+| `informe/generar_informe.js` | Generador del informe del laboratorio T04 en Word |
 
-## Estado (03/12/2026)
+## Laboratorio virtual T04
 
-| Tema | Estado |
-|---|---|
-| Primera entrega y laboratorio T04 | ✅ Entregados. T04 aprobó P1, P2, P3, P4, P10, NAT44, NTP, DHCPv6 y Squid explícito en máquinas virtuales |
-| Montaje físico: Raspberry Pi 5 detrás del MikroTik del hub, TP-Link y Starlink | ✅ Montado el 23/11 (`implementacion/pi-hub/`, `implementacion/mikrotik-hub/`) |
-| DHCP, DNS y hora en la Pi para las tres VLAN | ✅ Probado con celulares |
-| Portal cautivo por grupo (Hotspot del MikroTik) | ✅ Probado: prueba gratis en `Hub-Publica` y usuario en `Hub-Salud`, con y sin Internet (video y `evidencias/final/celular/`) |
-| Proxy Squid transparente con modo sin Internet | ✅ MISS → HIT con la Starlink real; cambio de modo automático |
-| Portal por categorías con búsqueda, documentos y biblioteca Kiwix | ✅ Sin Internet |
-| Videos | ✅ MP4 en H.264 servidos por nginx con rangos de bytes; Jellyfin queda como mejora |
-| Purga con cuotas | ✅ `kit-purga` con timer diario |
-| Prerregistro (PostgreSQL y formularios) | ⬜ Pendiente (necesita Internet) |
-| Informe final y sustentación | ✅ `informe-final/` y video |
-
-## Laboratorio virtual T04 (referencia)
+Antes del montaje físico validamos el diseño en VirtualBox con cinco máquinas Debian 12. Las pruebas aprobadas fueron P1, P2, P3, P4, P10, NAT44, NTP, DHCPv6 y Squid explícito. El detalle está en `evidencias/RESUMEN.md` y en `docs/Informe_Laboratorio_T04_con_capturas.docx`.
 
 | VM | Rol | VLAN | SSH desde Windows |
 |---|---|---|---|
@@ -47,8 +68,6 @@ Repositorio de Infraestructura II del kit móvil de atención primaria: la prime
 | cliente-cli | Clínica | 10 | 127.0.0.1:2225 |
 | cliente-adm | Administración | 99 | 127.0.0.1:2226 |
 
-El detalle está en `evidencias/RESUMEN.md` y en el informe.
-
 ## Seguridad
 
-No hay contraseñas en el repositorio. Las credenciales del kit van en el vault de Ansible (`ansible-vault`), fuera de este repositorio; aquí solo están los nombres de las variables (`implementacion/platform/ansible/vault.example.yml`). La llave SSH privada y la contraseña del laboratorio están fuera del proyecto. El preseed (`lab/debian_preseed_kit.cfg`) solo tiene marcadores que VirtualBox reemplaza al instalar.
+No hay contraseñas en el repositorio: las del Wi-Fi, las del Hotspot y las del laboratorio quedaron fuera. En la Pi, SSH solo acepta llave y solo desde la VLAN de administración. Las variables secretas de Ansible van en un vault fuera del repositorio; aquí solo están sus nombres (`implementacion/platform/ansible/vault.example.yml`). El preseed (`lab/debian_preseed_kit.cfg`) solo tiene marcadores que VirtualBox reemplaza al instalar.

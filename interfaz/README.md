@@ -19,8 +19,8 @@ Aquí se construye el portal por categorías (Salud, Educación, Ocio) con búsq
 ## Cómo trabajar
 
 ```powershell
-git clone https://github.com/DanielTRUJILLO2/kit-salud-lab-t04.git
-cd kit-salud-lab-t04
+git clone https://github.com/DanielTRUJILLO2/kit-salud-lab.git
+cd kit-salud-lab
 git switch -c feat/portal-categorias
 cd interfaz/paginas
 python -m http.server 8080

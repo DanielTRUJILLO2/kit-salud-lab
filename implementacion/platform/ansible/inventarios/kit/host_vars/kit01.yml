@@ -1,6 +1,6 @@
 ---
 # kit01 = Raspberry Pi 5 con disco de 1 TB por USB 3 (Infraestructura II,
-# especificación kit-salud-lab-t04/final/05-especificacion-despliegue-raspberry-pi.md).
+# especificación kit-salud-lab/final/05-especificacion-despliegue-raspberry-pi.md).
 # Los valores CAMBIAR_* se llenan antes de desplegar; playbooks/pi-comprobar.yml
 # no deja seguir si queda alguno.
 

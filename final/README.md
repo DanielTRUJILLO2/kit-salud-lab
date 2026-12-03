@@ -1,6 +1,6 @@
 # Entrega final de Infraestructura II
 
-Documentos de trabajo de la entrega final, en el orden en que se produjeron. Desde el 23/11/2026 el servidor del kit es una **Raspberry Pi 5 con un disco de 1 TB** (antes, el Mini PC Beelink EQi12).
+Documentos de trabajo de la entrega final, en el orden en que se produjeron. Desde el 23/11/2026 el servidor del kit es una **Raspberry Pi 5 con un disco USB de 465,8 GB** (antes, el Mini PC Beelink EQi12).
 
 | Documento | Qué contiene | Vigencia |
 |---|---|---|
@@ -14,7 +14,7 @@ Documentos de trabajo de la entrega final, en el orden en que se produjeron. Des
 
 ## Estado de las actividades (03/12/2026)
 
-El montaje final se hizo sobre la Raspberry Pi 5 detrás del MikroTik del hub (no sobre el kit de Plataformas): ver `../implementacion/pi-hub/` y el informe en `../informe-final/`. Los roles de Ansible de `../implementacion/network`, `platform` y `apps` quedaron validados en WSL y no se aplicaron.
+El montaje final se hizo sobre la Raspberry Pi 5 detrás del MikroTik del hub (no sobre el kit de Plataformas): ver `../implementacion/pi-hub/` y el informe en `../docs/informe-final/`. Los roles de Ansible de `../implementacion/network`, `platform` y `apps` quedaron validados en WSL y no se aplicaron.
 
 | # | Actividad | Estado |
 |---|---|---|
@@ -25,5 +25,5 @@ El montaje final se hizo sobre la Raspberry Pi 5 detrás del MikroTik del hub (n
 | 6 | Purga de contenido con cuotas | ✅ `kit-purga` y `kit-purga.timer` |
 | 7 | Precarga y métricas de Squid | 🟡 Métricas y registro en la Pi; la precarga automática no se instaló en la Pi |
 | 8 | Optimización y evidencia del sistema operativo | ✅ `noatime`, `nofail`, volúmenes por uso (`../evidencias/final/pi/`) |
-| 9 | Documento técnico final y guion de sustentación | ✅ `../informe-final/` y video https://youtu.be/J700Pr16jac |
+| 9 | Documento técnico final y guion de sustentación | ✅ `../docs/informe-final/` y video https://youtu.be/J700Pr16jac |
 | 10 | Prueba general y ensayo | ✅ Cuatro pruebas en celulares grabadas en el video (`../evidencias/final/celular/`) |

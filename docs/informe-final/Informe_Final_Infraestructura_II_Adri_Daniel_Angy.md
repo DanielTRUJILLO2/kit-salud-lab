@@ -10,7 +10,7 @@ Cali, Valle del Cauca – Colombia · 3 de diciembre de 2026
 
 **Enlaces de la entrega**
 
-- Repositorio del proyecto: <https://github.com/DanielTRUJILLO2/kit-salud-lab-t04>
+- Repositorio del proyecto: <https://github.com/DanielTRUJILLO2/kit-salud-lab>
 - Video de sustentación: <https://youtu.be/J700Pr16jac>
 
 ---
@@ -382,6 +382,7 @@ Solo hicimos cinco cambios, todos reversibles. Cada uno está en `implementacion
 | `evidencias/final/` | Salidas de comandos del kit montado, por tema |
 | `final/` | Documentos de trabajo: diagnóstico, especificación de la Pi, implementación y guion del video |
 | `implementacion/network`, `platform`, `apps` | Adaptación de los roles de Ansible de Plataformas, validada en WSL y no aplicada |
+| `docs/` | Este informe (`docs/informe-final/`), la primera entrega y la guía e informe del laboratorio T04 |
 | `repo/`, `lab/`, `evidencias/` | Laboratorio virtual T04: configuraciones, scripts, registros y capturas |
 
 *Tabla 13. Estructura del repositorio.*
@@ -574,7 +575,7 @@ También aprendimos a trabajar sobre una infraestructura que no era nuestra: res
 
 | Recurso | Enlace |
 |---|---|
-| Repositorio del proyecto (`kit-salud-lab-t04`) | <https://github.com/DanielTRUJILLO2/kit-salud-lab-t04> |
+| Repositorio del proyecto (`kit-salud-lab`) | <https://github.com/DanielTRUJILLO2/kit-salud-lab> |
 | Video de sustentación | <https://youtu.be/J700Pr16jac> |
 | Repositorios de Plataformas I (plataforma desplegada) | <https://github.com/orgs/kitsalud-movil-plats1/repositories> |
 

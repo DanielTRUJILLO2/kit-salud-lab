@@ -10,9 +10,9 @@
 
 > Hola. Te paso la actividad 5 del proyecto final de Infra II: el menú del portal cautivo pasa a ser un **portal por categorías (Salud, Educación, Ocio) con búsqueda local**. Es lo que pide la rúbrica de la Fase 3 en "Interfaz de usuario", donde el nivel máximo es "dashboard profesional, categorizado y con búsqueda local de contenidos".
 >
-> Se trabaja en el repositorio `kit-salud-lab-t04` (https://github.com/DanielTRUJILLO2/kit-salud-lab-t04), en la carpeta `interfaz/paginas/`, que ya tiene las páginas actuales del portal como punto de partida. Solo se tocan archivos HTML, CSS, JS y un JSON. No hay que tocar nginx, Python, el firewall ni Ansible. Todo tiene que funcionar **sin Internet** (nada de CDN, Google Fonts ni librerías externas) y en celulares.
+> Se trabaja en el repositorio `kit-salud-lab` (https://github.com/DanielTRUJILLO2/kit-salud-lab), en la carpeta `interfaz/paginas/`, que ya tiene las páginas actuales del portal como punto de partida. Solo se tocan archivos HTML, CSS, JS y un JSON. No hay que tocar nginx, Python, el firewall ni Ansible. Todo tiene que funcionar **sin Internet** (nada de CDN, Google Fonts ni librerías externas) y en celulares.
 >
-> El paso a paso, lo que debe llevar y cómo se prueba está en `kit-salud-lab-t04/final/07-encargo-actividad-5-portal.md`. Lo necesito para el 30/11. Cualquier duda me escribes.
+> El paso a paso, lo que debe llevar y cómo se prueba está en `kit-salud-lab/final/07-encargo-actividad-5-portal.md`. Lo necesito para el 30/11. Cualquier duda me escribes.
 
 ---
 
@@ -24,7 +24,7 @@
 
 ## 2. Qué tienes que entregar
 
-| Archivo (en `interfaz/paginas/` del repositorio `kit-salud-lab-t04`) | Acción |
+| Archivo (en `interfaz/paginas/` del repositorio `kit-salud-lab`) | Acción |
 |---|---|
 | `inicio.html` | **Modificar**: nueva estructura con buscador y 3 categorías |
 | `catalogo.json` | **Crear**: lista de todos los contenidos, con su categoría y palabras clave |
@@ -71,7 +71,7 @@ Los videos piden un usuario: se toca **comunidad** y luego **Iniciar sesión**, 
 
 ### Paso 1 · Preparar el entorno (15 min)
 
-1. Clona el repositorio y crea tu rama: `git clone https://github.com/DanielTRUJILLO2/kit-salud-lab-t04.git`, `cd kit-salud-lab-t04`, `git switch -c feat/portal-categorias`.
+1. Clona el repositorio y crea tu rama: `git clone https://github.com/DanielTRUJILLO2/kit-salud-lab.git`, `cd kit-salud-lab`, `git switch -c feat/portal-categorias`.
 2. Abre la carpeta `interfaz/paginas/` en VS Code (ya tiene las páginas actuales del portal).
 3. Para verla en el navegador, en esa carpeta ejecuta:
    ```powershell
@@ -209,7 +209,7 @@ Si el nombre de un libro o la ruta de búsqueda no coincide, corrige `catalogo.j
 ### Paso 9 · Desplegar (lo hace quien tiene el Ansible; 10 min)
 
 ```bash
-bash kit-salud-lab-t04/implementacion/aplicar.sh ~/kitsalud   # copia interfaz/paginas al repositorio network
+bash kit-salud-lab/implementacion/aplicar.sh ~/kitsalud   # copia interfaz/paginas al repositorio network
 cd ~/kitsalud/platform/ansible
 ansible-playbook playbooks/portal.yml
 ```
@@ -254,7 +254,7 @@ Guárdalas en `interfaz/capturas/` con nombres `01-portal.png`, `02-busqueda.png
 
 ## 7. Qué me entregas
 
-1. Un pull request en `kit-salud-lab-t04` desde la rama `feat/portal-categorias`, con los archivos de `interfaz/` (ver `interfaz/README.md`).
+1. Un pull request en `kit-salud-lab` desde la rama `feat/portal-categorias`, con los archivos de `interfaz/` (ver `interfaz/README.md`).
 2. Las 4 capturas.
 3. Un párrafo corto: qué se hizo, qué URL tuviste que corregir en el paso 8 y cualquier cosa que no funcionó. Ese párrafo va al documento final, en la parte de "Interfaz de usuario", así que escríbelo como resultado real (lo probado), no como plan.
 

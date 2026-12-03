@@ -2,15 +2,15 @@
 
 Archivos de configuración, Ansible y pruebas que se crearon o cambiaron para la entrega final, con la **misma ruta relativa** que tienen en los repositorios del kit (`network`, `platform`, `apps`, `observability`, `docs`). Aquí quedan juntos y versionados; para usarlos se copian a esos repositorios con `aplicar.sh`.
 
-**Estado:** implementado y validado fuera del kit (WSL Ubuntu 24.04: `squid -k parse`, `nft -c`, `testparm`, `netplan generate`, `--syntax-check`). **Todavía no aplicado ni probado en la Raspberry Pi.** El detalle está en `../final/02` (Squid), `../final/03` (documentos) y `../final/06` (Raspberry Pi).
+**Estado:** la configuración del kit montado está en `pi-hub/` (Raspberry Pi) y `mikrotik-hub/` (MikroTik). Los roles de Ansible de `network`, `platform` y `apps` son la versión para los repositorios de Plataformas, validada en WSL Ubuntu 24.04 (`squid -k parse`, `nft -c`, `testparm`, `netplan generate`, `--syntax-check`). El detalle está en `../final/02` (Squid), `../final/03` (documentos) y `../final/06` (Raspberry Pi).
 
 ## Cómo se usa
 
 En la máquina de control, con los repositorios del kit clonados en una carpeta (por ejemplo `~/kitsalud`, con `workspace/scripts/clonar-repos.sh`):
 
 ```bash
-git clone https://github.com/DanielTRUJILLO2/kit-salud-lab-t04.git
-cd kit-salud-lab-t04/implementacion
+git clone https://github.com/DanielTRUJILLO2/kit-salud-lab.git
+cd kit-salud-lab/implementacion
 bash aplicar.sh ~/kitsalud --simular   # muestra qué archivos son nuevos y cuáles cambian
 bash aplicar.sh ~/kitsalud             # los copia (no hace commits)
 ```

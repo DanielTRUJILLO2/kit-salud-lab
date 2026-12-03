@@ -90,7 +90,7 @@ Cierre: `sudo kit-squid-informe` en kit01 y Grafana con las sondas `documentos` 
 
 ## 5. Qué me deben enviar
 
-Para documentar resultados reales (no supuestos) en el documento final, peguen en el chat o guarden en `kit-salud-lab-t04/evidencias/final/`:
+Para documentar resultados reales (no supuestos) en el documento final, peguen en el chat o guarden en `kit-salud-lab/evidencias/final/`:
 
 - La salida del `--check --diff` del paso 0 y de los pasos 1 a 3 (al menos el `PLAY RECAP`).
 - Las salidas de `docs/pruebas/salidas/P14-*`, `P15-*` y del resumen de `verificar-flujos.yml`.

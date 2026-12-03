@@ -11,7 +11,7 @@ const {
 const ROOT = path.resolve(__dirname, "..");
 const EV = path.join(ROOT, "evidencias");
 const REPO = path.join(ROOT, "repo");
-const OUT = path.join(ROOT, process.env.INFORME_OUT || "Informe_Laboratorio_T04_Infraestructura_II.docx");
+const OUT = path.join(ROOT, process.env.INFORME_OUT || "docs/Informe_Laboratorio_T04_Infraestructura_II.docx");
 
 const FONT = "Times New Roman";
 const MONO = "Consolas";
