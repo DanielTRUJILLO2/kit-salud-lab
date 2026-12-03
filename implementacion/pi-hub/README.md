@@ -34,6 +34,10 @@ Los archivos de esta carpeta tienen la misma ruta que en la Pi (`etc/...` es `/e
 | Biblioteca (Kiwix) | ✅ | Wikipedia Médica, Vikidia y PhET (los mismos ZIM y sumas de Plataformas, 860 MB) descargados en el PC de administración y copiados a `/srv/medios/zim`; `kiwix.service` (kiwix-tools 3.5) con `library.xml` en `127.0.0.1:8090`. nginx deja relativas las redirecciones de Kiwix (`proxy_redirect`). Confirmadas las URL del portal (`/content/<archivo sin .zim>/`) y la búsqueda en los tres libros (`/search?pattern=`) |
 | Firewall local (ufw) | ✅ | Reglas que ya tenía: SSH solo desde la VLAN 10, DNS, DHCP, NTP, 80/443 y Squid desde `10.20.0.0/24`. Se quitó la del portátil del otro grupo |
 
+## Probado con celulares
+
+Las cuatro pruebas del video de sustentación (https://youtu.be/J700Pr16jac): `Hub-Publica` y `Hub-Salud` sin Internet (portal, contenido local e inicio de sesión) y con Internet (prueba gratis limitada y acceso del personal de salud). Fotogramas en `../../evidencias/final/celular/`: el iPhone recibe `10.20.0.20/25` con router `10.20.0.1`, la sesión de prueba gratis muestra 2 h, el botón "Ver contenido sin conexión" abre `portal.salud.movil` y fast.com mide 1,9 Mb/s, dentro del límite de 2 Mb/s de bajada por persona de la red pública.
+
 ## Pendiente (necesita Internet en la Starlink)
 
 - Videos: Jellyfin (Docker o paquete) en `127.0.0.1:8096`; mientras tanto nginx sirve los MP4.

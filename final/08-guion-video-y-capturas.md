@@ -4,7 +4,7 @@ Kit de salud móvil · Infraestructura II · 23/11/2026
 
 Dos videos cortos, uno por red, más una lista de capturas. Todo se graba **sin Internet**: así se demuestra el criterio de la rúbrica *"Rendimiento y modo desconectado"* y, de paso, *"Conectividad local"* (DHCP, DNS y portal cautivo).
 
-**Qué funciona sin Internet hoy (probado):** Wi-Fi de las dos redes, IP por DHCP desde la Pi, DNS del kit, portal cautivo que se abre solo, menú por categorías con búsqueda, documentos e inicio de sesión del portal de salud. **Qué todavía no se muestra:** biblioteca y videos (se cargan cuando la Starlink tenga Internet); al tocarlos aparece un aviso. No los abras en el video.
+**Qué se muestra sin Internet:** Wi-Fi de las dos redes, IP por DHCP desde la Pi, DNS del kit, portal cautivo que se abre solo, menú por categorías con búsqueda, documentos e inicio de sesión del personal de salud.
 
 ---
 
@@ -81,29 +81,26 @@ ssh -i $env:USERPROFILE\.ssh\kitsalud_hub admin@10.20.0.161 "/ip hotspot active 
 
 ---
 
-## 4. Capturas para el informe
+## 4. Capturas del informe
 
-Guárdalas en `evidencias/final/` con el nombre indicado. Las de texto (marcadas "ya tomada") se generaron desde el PC de administración el 23/11/2026 a las 13:38.
+Todas están en `evidencias/final/`. Las de texto se generaron desde el PC de administración el 23/11/2026 a las 13:38; las del celular son fotogramas del video de sustentación.
 
 | Sección del informe | Captura | Archivo | Estado |
 |---|---|---|---|
-| Montaje físico | Foto del kit: MikroTik con los cables en ether9–ether12, Pi con el disco, TP-Link | `fotos/01-kit-fisico.jpg` | ⬜ celular |
-| Montaje físico | Foto de cerca de los puertos ether9–ether12 | `fotos/02-puertos-mikrotik.jpg` | ⬜ celular |
 | Configuración del MikroTik | Estado completo: puertos, WAN, relay, Hotspot, firewall, desvío a Squid | `red/20261123-1338-mikrotik-estado.txt` | ✅ ya tomada |
 | Configuración del MikroTik | Configuración exportada | `mikrotik/20261123-hub-mikrotik-export.rsc` | ✅ ya tomada |
 | Servidor (Pi) | Sistema, disco (`kitvg`, `noatime,nofail`), servicios, puertos, ufw | `pi/20261123-1338-pi-estado.txt` | ✅ ya tomada |
 | DHCP, DNS y hora | Préstamos de las VLAN 20 y 30 por relay, nombres del kit, DNS sin Internet, hora | `red/20261123-1338-dhcp-dns-hora.txt` | ✅ ya tomada |
 | Proxy | Squid en 3128 y 3129, `REDIRECT`, modo sin Internet | `squid/20261123-1338-squid-estado.txt` | ✅ ya tomada |
 | Portal cautivo | Respuestas `302` a las pruebas de Android e iPhone; visitas del celular | `portal/20261123-1338-portal-pruebas.txt` | ✅ ya tomada |
-| Portal cautivo | Aviso "Iniciar sesión en la red Wi-Fi" en el celular | `portal/03-aviso-iniciar-sesion.png` | ⬜ celular |
-| Interfaz | Menú del kit con las 3 categorías | `portal/04-menu-categorias.png` | ⬜ celular |
-| Interfaz | Búsqueda "fiebre" filtrando | `portal/05-busqueda.png` | ⬜ celular |
-| Contenido sin conexión | Listado de documentos | `portal/06-documentos.png` | ⬜ celular |
-| Conectividad | Detalles de la red `Hub-Publica` (IP, puerta de enlace, DNS) | `red/07-detalles-hub-publica.png` | ⬜ celular |
-| Conectividad | Detalles de la red `Hub-Salud` | `red/08-detalles-hub-salud.png` | ⬜ celular |
-| Portal de salud | Inicio de sesión de `Hub-Salud` y sesión iniciada | `portal/09-login-salud.png`, `portal/10-sesion-salud.png` | ⬜ celular |
-| Aislamiento | `http://10.20.0.163` sin abrir desde `Hub-Salud` | `red/11-aislamiento.png` | ⬜ celular |
-| Sin Internet | App de Starlink en "Offline" o el cable desconectado | `red/12-starlink-offline.png` | ⬜ celular |
-| Sin Internet | Salida de los comandos A y B en el PC | `red/13-sin-internet-pc.png` | ⬜ PC |
+| Interfaz | Menú del kit con las 3 categorías | `celular/02-hub-publica-menu-portal.png` | ✅ fotograma del video |
+| Conectividad | Detalles de la red `Hub-Publica` (IP, puerta de enlace, DNS) | `celular/03-hub-publica-detalles-red.png` | ✅ fotograma del video |
+| Portal cautivo | Sesión de prueba gratis en `Hub-Publica` | `celular/01-hub-publica-sesion-prueba-gratis.png` | ✅ fotograma del video |
+| Ancho de banda | Velocidad con fast.com (1,9 Mb/s) | `celular/04-hub-publica-velocidad-fast.png` | ✅ fotograma del video |
+| Con Internet | Video reproducido con la prueba gratis | `celular/05-hub-publica-video-internet.png` | ✅ fotograma del video |
 
 Los videos se guardan fuera del repositorio (pesan mucho): súbelos a la carpeta compartida del grupo y pon el enlace en el informe.
+
+## 5. Resultado (03/12/2026)
+
+El video quedó publicado en https://youtu.be/J700Pr16jac con cuatro pruebas en celulares: `Hub-Publica` sin Internet (portal y contenido local), `Hub-Salud` sin Internet (inicio de sesión del personal de salud), `Hub-Publica` con Internet (prueba gratis limitada) y `Hub-Salud` con Internet (acceso del personal de salud). En las partes 1 y 2 se deshabilitó la salida a Internet. Los fotogramas usados en el informe están en `evidencias/final/celular/`.

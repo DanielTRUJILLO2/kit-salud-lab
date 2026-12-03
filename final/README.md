@@ -12,16 +12,18 @@ Documentos de trabajo de la entrega final, en el orden en que se produjeron. Des
 | [`06-implementacion-raspberry-pi.md`](06-implementacion-raspberry-pi.md) | Qué se implementó para la Pi, validación y **orden de comandos** | **Vigente** |
 | [`07-encargo-actividad-5-portal.md`](07-encargo-actividad-5-portal.md) | Encargo de la interfaz: portal por categorías con búsqueda | Vigente; se trabaja en [`../interfaz/`](../interfaz/) |
 
-## Estado de las actividades
+## Estado de las actividades (03/12/2026)
+
+El montaje final se hizo sobre la Raspberry Pi 5 detrás del MikroTik del hub (no sobre el kit de Plataformas): ver `../implementacion/pi-hub/` y el informe en `../informe-final/`. Los roles de Ansible de `../implementacion/network`, `platform` y `apps` quedaron validados en WSL y no se aplicaron.
 
 | # | Actividad | Estado |
 |---|---|---|
-| 1–3 | Squid, firewall y modo sin Internet | Implementado y validado fuera del kit; falta aplicarlo en la Pi |
-| 4 | Documentos sin conexión | Implementado y validado fuera del kit; falta aplicarlo en la Pi |
-| — | Adaptación a la Raspberry Pi 5 | Implementado y validado fuera del kit; falta montar la Pi |
-| 5 | Portal por categorías con búsqueda | Encargado; en [`../interfaz/`](../interfaz/) |
-| 6 | Purga de contenido con cuotas | Pendiente |
-| 7 | Precarga y métricas de Squid | Implementado con Squid (actividades 1 a 3) |
-| 8 | Optimización y evidencia del sistema operativo | Diseñado en la especificación (volúmenes `noatime`, `nofail`); falta la evidencia |
-| 9 | Documento técnico final y guion de sustentación | Pendiente |
-| 10 | Prueba general y ensayo | Pendiente |
+| 1–3 | Squid, firewall y modo sin Internet | ✅ En la Pi: Squid transparente (desvío del MikroTik), `kit-internet`, `kit-squid-modo` y `kit-dns-modo`. MISS → HIT con la Starlink |
+| 4 | Documentos sin conexión | ✅ En la Pi: `documentos.salud.movil` con nginx |
+| — | Adaptación a la Raspberry Pi 5 | ✅ Montada (Ubuntu 24.04.5, disco en LVM `kitvg`) |
+| 5 | Portal por categorías con búsqueda | ✅ `../interfaz/paginas/`, probado en celulares |
+| 6 | Purga de contenido con cuotas | ✅ `kit-purga` y `kit-purga.timer` |
+| 7 | Precarga y métricas de Squid | 🟡 Métricas y registro en la Pi; la precarga automática no se instaló en la Pi |
+| 8 | Optimización y evidencia del sistema operativo | ✅ `noatime`, `nofail`, volúmenes por uso (`../evidencias/final/pi/`) |
+| 9 | Documento técnico final y guion de sustentación | ✅ `../informe-final/` y video https://youtu.be/J700Pr16jac |
+| 10 | Prueba general y ensayo | ✅ Cuatro pruebas en celulares grabadas en el video (`../evidencias/final/celular/`) |

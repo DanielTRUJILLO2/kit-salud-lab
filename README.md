@@ -8,6 +8,7 @@ Repositorio de Infraestructura II del kit móvil de atención primaria: la prime
 
 | Ruta | Qué hay |
 |---|---|
+| **`informe-final/`** | **Informe final entregado** (Word y Markdown, con figuras). Video de sustentación: https://youtu.be/J700Pr16jac |
 | **`final/`** | **Entrega final**: diagnóstico, especificación de despliegue en la Raspberry Pi, implementación, encargos. Empezar por [`final/README.md`](final/README.md) |
 | **`implementacion/`** | Archivos de configuración, Ansible y pruebas creados o cambiados para la entrega final, con la misma ruta que en los repositorios del kit, y `aplicar.sh` para copiarlos. Ver [`implementacion/README.md`](implementacion/README.md) |
 | **`interfaz/`** | **Espacio para la interfaz del portal** (actividad 5): punto de partida con las páginas actuales y carpeta de capturas. Ver [`interfaz/README.md`](interfaz/README.md) |
@@ -21,16 +22,20 @@ Repositorio de Infraestructura II del kit móvil de atención primaria: la prime
 | `evidencias/` | Registros y capturas del laboratorio T04 (`RESUMEN.md`, `capturas/`) |
 | `informe/generar_informe.js` | Generador del informe del laboratorio en Word |
 
-## Estado (23/11/2026)
+## Estado (03/12/2026)
 
 | Tema | Estado |
 |---|---|
 | Primera entrega y laboratorio T04 | ✅ Entregados. T04 aprobó P1, P2, P3, P4, P10, NAT44, NTP, DHCPv6 y Squid explícito en máquinas virtuales |
-| Proxy Squid (intercept, modo sin Internet, precarga, métricas) | 🟡 Implementado y validado fuera del kit; falta aplicarlo en la Pi |
-| Documentos PDF sin conexión | 🟡 Implementado y validado fuera del kit; falta aplicarlo en la Pi |
-| Adaptación a la Raspberry Pi 5 (firewall de un solo equipo, Docker sin iptables, base de prerregistro, Samba sin dominio) | 🟡 Implementado y validado fuera del kit; falta montar la Pi |
-| Portal por categorías con búsqueda | ⬜ Encargado (`interfaz/`) |
-| Purga con cuotas, documento final y sustentación | ⬜ Pendiente |
+| Montaje físico: Raspberry Pi 5 detrás del MikroTik del hub, TP-Link y Starlink | ✅ Montado el 23/11 (`implementacion/pi-hub/`, `implementacion/mikrotik-hub/`) |
+| DHCP, DNS y hora en la Pi para las tres VLAN | ✅ Probado con celulares |
+| Portal cautivo por grupo (Hotspot del MikroTik) | ✅ Probado: prueba gratis en `Hub-Publica` y usuario en `Hub-Salud`, con y sin Internet (video y `evidencias/final/celular/`) |
+| Proxy Squid transparente con modo sin Internet | ✅ MISS → HIT con la Starlink real; cambio de modo automático |
+| Portal por categorías con búsqueda, documentos y biblioteca Kiwix | ✅ Sin Internet |
+| Videos | ✅ MP4 en H.264 servidos por nginx con rangos de bytes; Jellyfin queda como mejora |
+| Purga con cuotas | ✅ `kit-purga` con timer diario |
+| Prerregistro (PostgreSQL y formularios) | ⬜ Pendiente (necesita Internet) |
+| Informe final y sustentación | ✅ `informe-final/` y video |
 
 ## Laboratorio virtual T04 (referencia)
 

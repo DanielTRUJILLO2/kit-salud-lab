@@ -1,6 +1,6 @@
 # Interfaz del portal (actividad 5)
 
-**Responsable:** _(nombre del compañero o compañera)_ · **Entrega:** 30/11/2026 · **Estado:** ⬜ pendiente
+**Estado:** ✅ hecho (PR #1, 23/11/2026) y en la Pi en `portal.salud.movil`. Capturas en el celular: `../evidencias/final/celular/`
 
 Aquí se construye el portal por categorías (Salud, Educación, Ocio) con búsqueda local. El encargo completo, con las reglas, el paso a paso y los criterios de aceptación, está en [`../final/07-encargo-actividad-5-portal.md`](../final/07-encargo-actividad-5-portal.md).
 
